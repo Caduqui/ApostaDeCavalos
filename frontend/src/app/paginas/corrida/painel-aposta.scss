@@ -1,0 +1,41 @@
+form {
+  display: grid;
+  gap: 16px;
+}
+
+.valor {
+  display: grid;
+  grid-template-columns: 1fr 96px;
+  gap: 12px;
+}
+
+dl {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+
+  div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+}
+
+dd {
+  margin: 0;
+}
+
+.premio {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.suave {
+  font-size: 0.875rem;
+}
+
+.confirmacao {
+  color: var(--acao);
+  font-weight: 600;
+}

@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
 import { Observable, catchError, map, of, switchMap, timer } from 'rxjs';
 
 import { CorridasService, FiltroCorridas } from '../../nucleo/corridas.service';
@@ -18,7 +19,7 @@ interface Resultado {
 
 @Component({
   selector: 'app-corridas',
-  imports: [DatePipe],
+  imports: [DatePipe, RouterLink],
   templateUrl: './corridas.html',
   styleUrl: './corridas.scss',
 })

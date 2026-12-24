@@ -1,0 +1,63 @@
+<form class="painel" (ngSubmit)="enviar()" novalidate>
+  <h2>Apostar</h2>
+  <label class="campo">
+    Cavalo
+    <select name="cavalo" [(ngModel)]="cavalo">
+      <option [ngValue]="null" disabled>Escolha um cavalo</option>
+      @for (item of banca().cavalos; track item.numero) {
+        <option [ngValue]="item.numero">{{ item.numero }}. {{ item.nome }} ({{ item.odd }})</option>
+      }
+    </select>
+  </label>
+  <label class="campo">
+    Tipo de aposta
+    <select name="tipo" [(ngModel)]="tipo">
+      @for (item of tipos; track item.valor) {
+        <option [ngValue]="item.valor">{{ item.rotulo }}</option>
+      }
+    </select>
+    <small>{{ explicacao() }}</small>
+  </label>
+  <div class="valor">
+    <label class="campo">
+      Valor
+      <input
+        type="number"
+        name="valor"
+        inputmode="decimal"
+        min="0.01"
+        max="100000"
+        step="0.01"
+        [(ngModel)]="valor"
+      />
+    </label>
+    <label class="campo">
+      Moeda
+      <select name="moeda" [(ngModel)]="moeda">
+        @for (item of moedas; track item.valor) {
+          <option [ngValue]="item.valor">{{ item.valor }}</option>
+        }
+      </select>
+    </label>
+  </div>
+  <dl>
+    @if (moeda() !== 'BRL') {
+      <div>
+        <dt>Em reais</dt>
+        <dd>{{ (valorEmReais() | currency: 'BRL') ?? 'Cotação indisponível' }}</dd>
+      </div>
+    }
+    <div>
+      <dt>Retorno estimado</dt>
+      <dd class="premio">{{ (premioEstimado() | currency: 'BRL') ?? 'Escolha um cavalo' }}</dd>
+    </div>
+  </dl>
+  <p class="suave">A odd muda com as apostas. Vale a do momento da largada.</p>
+  @if (erro()) {
+    <p class="erro" role="alert">{{ erro() }}</p>
+  }
+  @if (confirmacao()) {
+    <p class="confirmacao" role="status">{{ confirmacao() }}</p>
+  }
+  <button class="botao" [disabled]="enviando()">Apostar</button>
+</form>

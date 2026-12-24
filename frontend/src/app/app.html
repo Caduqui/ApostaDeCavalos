@@ -6,6 +6,9 @@
     </nav>
     <div class="conta">
       @if (sessao.usuario(); as usuario) {
+        @if (carteira.saldo() !== null) {
+          <strong aria-label="Saldo">{{ carteira.saldo() | currency: 'BRL' }}</strong>
+        }
         <span class="nome">{{ usuario.nome }}</span>
         <button type="button" (click)="sair()">Sair</button>
       } @else {

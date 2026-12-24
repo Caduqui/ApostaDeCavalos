@@ -1,6 +1,9 @@
 <div class="pagina">
   <div class="cabecalho">
     <h1>Corridas</h1>
+    @if (sessao.usuario()) {
+      <a class="botao" routerLink="/corridas/nova">Criar corrida</a>
+    }
   </div>
 
   <div class="filtros">
@@ -35,7 +38,9 @@
               {{ corrida.largadaPrevista | date: 'dd MMM' }}
             </time>
             <div>
-              <h2>{{ corrida.nome }}</h2>
+              <h2>
+                <a [routerLink]="['/corridas', corrida.id]">{{ corrida.nome }}</a>
+              </h2>
               <p class="suave">
                 {{ corrida.local }}, {{ corrida.distancia }} m, {{ corrida.quantidadeCavalos }} cavalos
               </p>

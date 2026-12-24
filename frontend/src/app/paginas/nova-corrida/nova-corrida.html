@@ -1,0 +1,83 @@
+<form class="painel" [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+  <h1>Nova corrida</h1>
+  <label class="campo">
+    Nome da corrida
+    <input formControlName="nome" maxlength="120" [attr.aria-invalid]="invalido('nome')" />
+    @if (invalido('nome')) {
+      <small class="erro">Informe o nome da corrida.</small>
+    }
+  </label>
+  <label class="campo">
+    Local
+    <input formControlName="local" maxlength="120" [attr.aria-invalid]="invalido('local')" />
+    @if (invalido('local')) {
+      <small class="erro">Informe o local.</small>
+    }
+  </label>
+  <div class="linha">
+    <label class="campo">
+      Largada
+      <input type="datetime-local" formControlName="largada" [attr.aria-invalid]="invalido('largada')" />
+      @if (invalido('largada')) {
+        <small class="erro">Informe a data e a hora.</small>
+      }
+    </label>
+    <label class="campo">
+      Distância em metros
+      <input
+        type="number"
+        formControlName="distancia"
+        min="800"
+        max="4000"
+        [attr.aria-invalid]="invalido('distancia')"
+      />
+      @if (invalido('distancia')) {
+        <small class="erro">Use de 800 a 4000 metros.</small>
+      }
+    </label>
+  </div>
+
+  <fieldset>
+    <legend>Cavalos</legend>
+    <label class="opcao">
+      <input type="radio" name="modo" [checked]="sortear()" (change)="sortear.set(true)" />
+      Sortear
+    </label>
+    <label class="opcao">
+      <input type="radio" name="modo" [checked]="!sortear()" (change)="sortear.set(false)" />
+      Escolher
+    </label>
+    @if (sortear()) {
+      <label class="campo quantidade">
+        Quantidade
+        <select formControlName="quantidade">
+          @for (quantidade of quantidades; track quantidade) {
+            <option [ngValue]="quantidade">{{ quantidade }}</option>
+          }
+        </select>
+      </label>
+    } @else {
+      <p class="suave">{{ escolhidos().size }} escolhidos. Escolha de 6 a 10.</p>
+      <div class="cavalos">
+        @for (cavalo of cavalos(); track cavalo.id) {
+          <label class="opcao">
+            <input
+              type="checkbox"
+              [checked]="escolhidos().has(cavalo.id)"
+              (change)="alternarCavalo(cavalo.id)"
+            />
+            {{ cavalo.nome }}
+          </label>
+        }
+      </div>
+    }
+  </fieldset>
+
+  @if (erro()) {
+    <p class="erro" role="alert">{{ erro() }}</p>
+  }
+  <div class="acoes">
+    <button class="botao" [disabled]="enviando()">Criar corrida</button>
+    <a class="botao botao-secundario" routerLink="/corridas">Cancelar</a>
+  </div>
+</form>

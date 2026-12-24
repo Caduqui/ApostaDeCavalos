@@ -1,0 +1,117 @@
+@if (resultado(); as dados) {
+  @if (dados.corrida; as corrida) {
+    <div class="pagina">
+      <div class="cabecalho">
+        <div>
+          <span class="estado" [class]="corrida.estado">{{ rotulos[corrida.estado] }}</span>
+          <h1>{{ corrida.nome }}</h1>
+          <p class="suave">
+            {{ corrida.local }}, {{ corrida.largadaPrevista | date: "dd/MM/yyyy 'às' HH:mm" }},
+            {{ corrida.distancia }} m
+          </p>
+        </div>
+        @if (corrida.estado === 'AGENDADA' && sessao.usuario()) {
+          <button type="button" class="botao" [disabled]="largando()" (click)="largar()">
+            Dar a largada
+          </button>
+        }
+      </div>
+      @if (erroLargada()) {
+        <p class="erro" role="alert">{{ erroLargada() }}</p>
+      }
+
+      <div class="colunas" [class.com-aposta]="corrida.estado === 'AGENDADA'">
+        <section class="painel" aria-labelledby="titulo-cavalos">
+          <div class="cabecalho">
+            <h2 id="titulo-cavalos">Cavalos</h2>
+            @if (dados.banca; as banca) {
+              <p>
+                Banca de <strong>{{ banca.total | currency: 'BRL' }}</strong>
+              </p>
+            }
+          </div>
+          <div class="tabela">
+            <table>
+              <thead>
+                <tr>
+                  @if (corrida.estado === 'FINALIZADA') {
+                    <th scope="col">Chegada</th>
+                  }
+                  <th scope="col">Nº</th>
+                  <th scope="col">Odd</th>
+                  <th scope="col">Cavalo</th>
+                  <th scope="col">Jockey</th>
+                  <th scope="col" class="numero">Vitórias</th>
+                  <th scope="col" class="numero">Posição média</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (linha of linhas(); track linha.numero) {
+                  <tr [class.escolhido]="corrida.estado === 'AGENDADA' && escolhido() === linha.numero">
+                    @if (corrida.estado === 'FINALIZADA') {
+                      <td>
+                        <strong>{{ linha.posicaoFinal }}º</strong>
+                      </td>
+                    }
+                    <td><app-manta [numero]="linha.numero" /></td>
+                    <td class="odd">{{ linha.odd ?? '…' }}</td>
+                    <td>
+                      @if (corrida.estado === 'AGENDADA') {
+                        <button type="button" class="escolher" (click)="escolhido.set(linha.numero)">
+                          {{ linha.cavalo.nome }}
+                        </button>
+                      } @else {
+                        <strong>{{ linha.cavalo.nome }}</strong>
+                      }
+                      @if (linha.favorito) {
+                        <span class="marca favorito">Favorito</span>
+                      }
+                      @if (linha.azarao) {
+                        <span class="marca">Azarão</span>
+                      }
+                      <span class="detalhe">
+                        {{ linha.cavalo.sexo === 'FEMEA' ? 'Fêmea' : 'Macho' }}, {{ linha.cavalo.idade }} anos
+                      </span>
+                    </td>
+                    <td>
+                      {{ linha.jockey.nome }}
+                      <span class="detalhe">
+                        {{ linha.jockey.vitorias }} vitórias em {{ linha.jockey.corridas }}
+                      </span>
+                    </td>
+                    <td class="numero">{{ linha.cavalo.vitorias }} em {{ linha.cavalo.corridas }}</td>
+                    <td class="numero">{{ linha.cavalo.mediaPosicoes | number: '1.1-1' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+          <p class="suave nota">Corridas, vitórias e posições são dados fictícios.</p>
+        </section>
+
+        @if (corrida.estado === 'AGENDADA') {
+          @if (!sessao.usuario()) {
+            <aside class="painel vazio">
+              <h2>Apostar</h2>
+              <p>Entre na sua conta para apostar nesta corrida.</p>
+              <a class="botao" routerLink="/entrar" [queryParams]="{ voltar: '/corridas/' + corrida.id }"
+                >Entrar</a
+              >
+            </aside>
+          } @else if (dados.banca; as banca) {
+            <app-painel-aposta [banca]="banca" [(cavalo)]="escolhido" (apostou)="atualizar()" />
+          } @else {
+            <p class="painel" role="status">Abrindo a banca…</p>
+          }
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="painel vazio">
+      <p class="erro" role="alert">{{ dados.erro }}</p>
+      <a class="botao botao-secundario" routerLink="/corridas">Ver corridas</a>
+    </div>
+  }
+} @else {
+  <p class="suave" role="status">Carregando corrida…</p>
+}

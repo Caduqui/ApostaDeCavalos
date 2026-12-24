@@ -22,3 +22,90 @@ export interface Corrida {
   finalizadaEm: string | null;
   quantidadeCavalos: number;
 }
+
+export interface Cavalo {
+  id: number;
+  nome: string;
+  sexo: 'MACHO' | 'FEMEA';
+  idade: number;
+  corridas: number;
+  vitorias: number;
+  derrotas: number;
+  mediaPosicoes: number;
+}
+
+export interface Jockey {
+  id: number;
+  nome: string;
+  pais: string | null;
+  idade: number;
+  corridas: number;
+  vitorias: number;
+}
+
+export interface Participante {
+  numero: number;
+  posicaoFinal: number | null;
+  cavalo: Cavalo;
+  jockey: Jockey;
+}
+
+export interface CorridaDetalhada extends Corrida {
+  participantes: Participante[];
+}
+
+export interface NovaCorrida {
+  nome: string;
+  local: string;
+  distancia: number;
+  largadaPrevista: string;
+  quantidade?: number;
+  cavaloIds?: number[];
+}
+
+export type Moeda = 'BRL' | 'USD' | 'EUR';
+
+export type TipoAposta = 'WIN' | 'PLACE' | 'SHOW';
+
+export interface CavaloBanca {
+  numero: number;
+  nome: string;
+  odd: string;
+  premio: number;
+  retornos: Record<TipoAposta, number>;
+}
+
+export interface Banca {
+  corridaId: number;
+  estado: 'ABERTA' | 'FECHADA' | 'PAGA';
+  total: number;
+  tabela: { id: number; nome: string };
+  favorito: number;
+  azarao: number;
+  cavalos: CavaloBanca[];
+}
+
+export interface NovaAposta {
+  tipo: TipoAposta;
+  selecao: number[];
+  valor: number;
+  moeda: Moeda;
+}
+
+export interface Aposta {
+  id: number;
+  corridaId: number;
+  corrida: string;
+  tipo: TipoAposta;
+  cavalos: { numero: number; nome: string }[];
+  valor: number;
+  custo: number;
+  estado: 'PENDENTE' | 'GANHA' | 'PERDIDA' | 'ESTORNADA';
+  premio: number;
+  criadaEm: string;
+}
+
+export interface Cotacoes {
+  cotacoes: Partial<Record<Moeda, number>>;
+  atualizadaEm: string | null;
+}
