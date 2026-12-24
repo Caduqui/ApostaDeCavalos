@@ -2,4 +2,50 @@ openapi: 3.0.3
 info:
   title: Corridas
   version: "1.0"
-paths: {}
+paths:
+  /cavalos:
+    get:
+      summary: Lista os cavalos
+      responses:
+        "200":
+          description: Cavalos com estatísticas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Cavalo"
+  /jockeys:
+    get:
+      summary: Lista os jockeys
+      responses:
+        "200":
+          description: Jockeys com estatísticas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Jockey"
+components:
+  schemas:
+    Cavalo:
+      type: object
+      properties:
+        id: { type: integer }
+        nome: { type: string }
+        sexo: { type: string, enum: [MACHO, FEMEA] }
+        idade: { type: integer }
+        corridas: { type: integer }
+        vitorias: { type: integer }
+        derrotas: { type: integer }
+        mediaPosicoes: { type: number }
+    Jockey:
+      type: object
+      properties:
+        id: { type: integer }
+        nome: { type: string }
+        pais: { type: string, nullable: true }
+        idade: { type: integer }
+        corridas: { type: integer }
+        vitorias: { type: integer }

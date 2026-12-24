@@ -3,6 +3,9 @@ package berranteiro.corridas
 class UrlMappings {
 
     static mappings = {
+        get '/cavalos'(controller: 'cavalo', action: 'listar')
+        get '/jockeys'(controller: 'jockey', action: 'listar')
+
         get '/swagger-ui'(controller: 'swagger', action: 'index')
         get '/openapi.yaml'(controller: 'swagger', action: 'especificacao')
 

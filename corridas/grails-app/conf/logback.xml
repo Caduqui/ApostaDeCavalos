@@ -7,6 +7,7 @@
         </encoder>
     </appender>
     <logger name="berranteiro" level="INFO"/>
+    <logger name="org.hibernate.orm.deprecation" level="ERROR"/>
     <root level="WARN">
         <appender-ref ref="STDOUT"/>
     </root>

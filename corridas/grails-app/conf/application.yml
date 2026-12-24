@@ -8,6 +8,8 @@ grails:
       - '${ORIGEM_FRONTEND:http://localhost:4201}'
 server:
   port: 8091
+wikidata:
+  url: '${WIKIDATA_URL:https://query.wikidata.org/sparql}'
 jwt:
   segredo: '${JWT_SEGREDO:}'
 spring:
