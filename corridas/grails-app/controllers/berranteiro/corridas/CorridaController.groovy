@@ -2,10 +2,15 @@ package berranteiro.corridas
 
 import berranteiro.corridas.erro.NegocioException
 import berranteiro.corridas.erro.RespostaJson
+import berranteiro.corridas.simulacao.TransmissorCorridas
+
+import javax.servlet.AsyncContext
 
 class CorridaController implements RespostaJson {
 
     CorridaService corridaService
+    SimulacaoService simulacaoService
+    TransmissorCorridas transmissorCorridas
 
     def listar() {
         responder(corridaService.listar(lerEstado(params.estado), lerIds(params.ids)))
@@ -17,6 +22,22 @@ class CorridaController implements RespostaJson {
 
     def criar() {
         responder(corridaService.criar(new DadosCorrida(lerCorpo())), 201)
+    }
+
+    def largar() {
+        responder(corridaService.largar(params.long('id')))
+    }
+
+    def acompanhar() {
+        Long id = params.long('id')
+        Map<String, Object> quadro = simulacaoService.quadro(id)
+        response.contentType = 'text/event-stream;charset=UTF-8'
+        response.setHeader('Cache-Control', 'no-cache')
+        response.setHeader('X-Accel-Buffering', 'no')
+        webRequest.renderView = false
+        AsyncContext conexao = request.startAsync()
+        conexao.timeout = 0
+        transmissorCorridas.conectar(id, conexao, quadro)
     }
 
     private static EstadoCorrida lerEstado(String valor) {

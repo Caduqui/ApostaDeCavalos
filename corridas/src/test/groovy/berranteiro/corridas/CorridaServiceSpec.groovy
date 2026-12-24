@@ -2,6 +2,7 @@ package berranteiro.corridas
 
 import berranteiro.corridas.erro.NegocioException
 import berranteiro.corridas.mensageria.PublicadorEventos
+import berranteiro.corridas.simulacao.SorteioChegada
 import grails.test.hibernate.HibernateSpec
 import grails.testing.services.ServiceUnitTest
 
@@ -15,6 +16,7 @@ class CorridaServiceSpec extends HibernateSpec implements ServiceUnitTest<Corrid
 
     void setup() {
         service.publicadorEventos = publicador
+        service.sorteioChegada = new SorteioChegada(new Random(1))
         Fabrica.gravarElenco()
     }
 
@@ -59,5 +61,41 @@ class CorridaServiceSpec extends HibernateSpec implements ServiceUnitTest<Corrid
         then:
         NegocioException e = thrown()
         e.status == 404
+    }
+
+    void 'larga uma única vez e esconde a ordem até o fim'() {
+        given:
+        Long id = service.criar(new DadosCorrida(Fabrica.corpoCorrida())).id
+
+        when:
+        Map corrida = service.largar(id)
+
+        then:
+        corrida.estado == 'EM_ANDAMENTO'
+        corrida.participantes*.posicaoFinal.every { it == null }
+        1 * publicador.publicar('corridas.iniciada', id, _)
+
+        when:
+        service.largar(id)
+
+        then:
+        NegocioException e = thrown()
+        e.status == 409
+    }
+
+    void 'finaliza uma única vez, publica a ordem e atualiza as estatísticas'() {
+        given:
+        Long id = service.criar(new DadosCorrida(Fabrica.corpoCorrida())).id
+        service.largar(id)
+
+        when:
+        service.finalizar(id)
+        service.finalizar(id)
+
+        then:
+        1 * publicador.publicar('corridas.finalizada', id, { it.ordemChegada.toSorted() == (1..8).toList() })
+        Map corrida = service.detalhar(id)
+        corrida.participantes*.posicaoFinal.toSorted() == (1..8).toList()
+        corrida.participantes*.cavalo*.corridas.every { it == 11 }
     }
 }

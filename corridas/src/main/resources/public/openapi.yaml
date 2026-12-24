@@ -73,6 +73,30 @@ paths:
               schema:
                 $ref: "#/components/schemas/CorridaDetalhada"
         "404": { description: Corrida não encontrada }
+  /corridas/{id}/largada:
+    post:
+      summary: Dispara a largada
+      security: [{ token: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Corrida em andamento }
+        "401": { description: Não autenticado }
+        "404": { description: Corrida não encontrada }
+        "409": { description: A corrida já começou }
+  /corridas/{id}/ao-vivo:
+    get:
+      summary: Transmite as posições por SSE
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: Um quadro a cada 500 ms até o fim da corrida
+          content:
+            text/event-stream:
+              schema:
+                $ref: "#/components/schemas/Quadro"
+        "404": { description: Corrida não encontrada }
 components:
   securitySchemes:
     token: { type: http, scheme: bearer, bearerFormat: JWT }
@@ -137,3 +161,17 @@ components:
                   posicaoFinal: { type: integer, nullable: true }
                   cavalo: { $ref: "#/components/schemas/Cavalo" }
                   jockey: { $ref: "#/components/schemas/Jockey" }
+    Quadro:
+      type: object
+      properties:
+        corridaId: { type: integer }
+        estado: { $ref: "#/components/schemas/Estado" }
+        cavalos:
+          type: array
+          items:
+            type: object
+            properties:
+              numero: { type: integer }
+              nome: { type: string }
+              progresso: { type: number, minimum: 0, maximum: 100 }
+              posicao: { type: integer, nullable: true }

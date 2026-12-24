@@ -2,14 +2,18 @@ package berranteiro.corridas
 
 import berranteiro.corridas.erro.NegocioException
 import berranteiro.corridas.mensageria.PublicadorEventos
+import berranteiro.corridas.simulacao.SorteioChegada
 import grails.gorm.transactions.ReadOnly
 import grails.gorm.transactions.Transactional
+
+import java.time.Instant
 
 class CorridaService {
 
     static final int LIMITE_LISTA = 100
 
     PublicadorEventos publicadorEventos
+    SorteioChegada sorteioChegada
 
     @ReadOnly
     List<Map<String, Object>> listar(EstadoCorrida estado, List<Long> ids) {
@@ -52,7 +56,48 @@ class CorridaService {
         return Apresentador.corridaDetalhada(corrida)
     }
 
-    private static Corrida buscar(Long id) {
+    @Transactional
+    Map<String, Object> largar(Long id) {
+        Corrida corrida = travar(id)
+        if (corrida.estado != EstadoCorrida.AGENDADA) {
+            throw NegocioException.conflito('CORRIDA_JA_INICIADA', 'Esta corrida já começou.')
+        }
+        Map<Integer, BigDecimal> chances = corrida.participantes.collectEntries { [it.numero, it.chanceInicial] }
+        List<Integer> ordem = sorteioChegada.sortear(chances)
+        corrida.participantes.each { it.ordemChegada = ordem.indexOf(it.numero) + 1 }
+        corrida.estado = EstadoCorrida.EM_ANDAMENTO
+        corrida.iniciadaEm = Instant.now()
+        corrida.save(failOnError: true)
+        publicadorEventos.publicar(PublicadorEventos.INICIADA, id, [corridaId: id, iniciadaEm: corrida.iniciadaEm.toString()])
+        return Apresentador.corridaDetalhada(corrida)
+    }
+
+    @Transactional
+    void finalizar(Long id) {
+        Corrida corrida = travar(id)
+        if (corrida.estado != EstadoCorrida.EM_ANDAMENTO) {
+            return
+        }
+        corrida.participantes.each {
+            it.cavalo.registrarResultado(it.ordemChegada)
+            it.jockey.registrarResultado(it.ordemChegada)
+        }
+        corrida.estado = EstadoCorrida.FINALIZADA
+        corrida.finalizadaEm = Instant.now()
+        corrida.save(failOnError: true)
+        List<Integer> ordem = corrida.participantes.sort { it.ordemChegada }*.numero
+        publicadorEventos.publicar(PublicadorEventos.FINALIZADA, id, [corridaId: id, ordemChegada: ordem])
+    }
+
+    private static Corrida travar(Long id) {
+        Corrida corrida = id ? Corrida.lock(id) : null
+        if (!corrida) {
+            throw NegocioException.naoEncontrado('Corrida não encontrada.')
+        }
+        return corrida
+    }
+
+    Corrida buscar(Long id) {
         Corrida corrida = id ? Corrida.get(id) : null
         if (!corrida) {
             throw NegocioException.naoEncontrado('Corrida não encontrada.')

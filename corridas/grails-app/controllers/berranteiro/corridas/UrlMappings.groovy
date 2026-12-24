@@ -8,6 +8,8 @@ class UrlMappings {
         get '/corridas'(controller: 'corrida', action: 'listar')
         get "/corridas/$id"(controller: 'corrida', action: 'detalhar')
         post '/corridas'(controller: 'corrida', action: 'criar')
+        post "/corridas/$id/largada"(controller: 'corrida', action: 'largar')
+        get "/corridas/$id/ao-vivo"(controller: 'corrida', action: 'acompanhar')
 
         get '/swagger-ui'(controller: 'swagger', action: 'index')
         get '/openapi.yaml'(controller: 'swagger', action: 'especificacao')
