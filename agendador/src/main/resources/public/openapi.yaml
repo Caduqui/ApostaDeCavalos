@@ -1,0 +1,22 @@
+openapi: 3.0.3
+info:
+  title: Agendador
+  version: "1.0"
+paths:
+  /agendamentos:
+    get:
+      summary: Lista as largadas agendadas
+      responses:
+        "200":
+          description: Agendamentos, do mais distante para o mais antigo
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  properties:
+                    corridaId: { type: integer }
+                    nome: { type: string }
+                    largadaPrevista: { type: string, format: date-time }
+                    estado: { type: string, enum: [PENDENTE, DISPARADO, CANCELADO] }

@@ -1,0 +1,73 @@
+buildscript {
+    repositories {
+        maven { url "https://repo.grails.org/grails/core" }
+        mavenCentral()
+    }
+    dependencies {
+        classpath "org.grails:grails-gradle-plugin:6.2.4"
+        classpath "org.grails.plugins:hibernate5:8.1.0"
+    }
+}
+
+plugins {
+    id "groovy"
+    id "war"
+    id "application"
+    id "jacoco"
+}
+
+apply plugin: "org.grails.grails-web"
+
+def lint = file("${rootDir}/../gradle/lint.gradle")
+if (lint.exists()) {
+    apply from: lint
+}
+
+group = "berranteiro.agendador"
+
+repositories {
+    mavenCentral()
+    maven { url "https://repo.grails.org/grails/core/" }
+}
+
+dependencies {
+    profile "org.grails.profiles:rest-api"
+    implementation "org.grails:grails-core"
+    implementation "org.grails:grails-logging"
+    implementation "org.grails:grails-plugin-databinding"
+    implementation "org.grails:grails-plugin-i18n"
+    implementation "org.grails:grails-plugin-interceptors"
+    implementation "org.grails:grails-plugin-rest"
+    implementation "org.grails:grails-plugin-services"
+    implementation "org.grails:grails-plugin-url-mappings"
+    implementation "org.grails:grails-web-boot"
+    implementation "org.grails.plugins:hibernate5"
+    implementation "org.springframework.boot:spring-boot-autoconfigure"
+    implementation "org.springframework.boot:spring-boot-starter"
+    implementation "org.springframework.boot:spring-boot-starter-logging"
+    implementation "org.springframework.boot:spring-boot-starter-tomcat"
+    implementation "org.springframework.kafka:spring-kafka"
+    implementation "org.flywaydb:flyway-core:9.22.3"
+    implementation "org.webjars:swagger-ui:5.17.14"
+    compileOnly "io.micronaut:micronaut-inject-groovy"
+    runtimeOnly "com.h2database:h2"
+    runtimeOnly "org.postgresql:postgresql"
+    runtimeOnly "org.apache.tomcat:tomcat-jdbc"
+    testImplementation "io.micronaut:micronaut-inject-groovy"
+    testImplementation "org.grails:grails-gorm-testing-support"
+    testImplementation "org.grails:grails-web-testing-support"
+    testImplementation "org.spockframework:spock-core"
+}
+
+application {
+    mainClass = "berranteiro.agendador.Application"
+}
+
+java {
+    sourceCompatibility = JavaVersion.toVersion("17")
+}
+
+tasks.withType(Test) {
+    useJUnitPlatform()
+    finalizedBy tasks.named("jacocoTestReport")
+}
