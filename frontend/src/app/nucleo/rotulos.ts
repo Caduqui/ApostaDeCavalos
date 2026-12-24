@@ -1,4 +1,4 @@
-import { Aposta, EstadoCorrida, Moeda, TipoAposta } from './modelos';
+import { Aposta, EstadoCorrida, Lancamento, Moeda, TipoAposta } from './modelos';
 
 export const ROTULO_ESTADO: Record<EstadoCorrida, string> = {
   AGENDADA: 'Agendada',
@@ -27,4 +27,11 @@ export const ROTULO_ESTADO_APOSTA: Record<Aposta['estado'], string> = {
   GANHA: 'Ganha',
   PERDIDA: 'Perdida',
   ESTORNADA: 'Devolvida',
+};
+
+export const ROTULO_LANCAMENTO: Record<Lancamento['tipo'], string> = {
+  DEPOSITO: 'Depósito',
+  APOSTA: 'Aposta',
+  PREMIO: 'Prêmio',
+  ESTORNO: 'Devolução',
 };

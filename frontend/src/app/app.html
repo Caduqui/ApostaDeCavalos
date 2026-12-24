@@ -3,6 +3,10 @@
     <a class="marca" routerLink="/corridas">Berranteiro</a>
     <nav aria-label="Principal">
       <a routerLink="/corridas" routerLinkActive="ativo">Corridas</a>
+      @if (sessao.usuario()) {
+        <a routerLink="/apostas" routerLinkActive="ativo">Minhas apostas</a>
+        <a routerLink="/carteira" routerLinkActive="ativo">Carteira</a>
+      }
     </nav>
     <div class="conta">
       @if (sessao.usuario(); as usuario) {

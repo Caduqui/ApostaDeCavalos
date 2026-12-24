@@ -30,5 +30,17 @@ export const rotas: Routes = [
     title: 'Ao vivo · Berranteiro',
     loadComponent: () => import('./paginas/ao-vivo/ao-vivo').then((m) => m.AoVivo),
   },
+  {
+    path: 'apostas',
+    title: 'Minhas apostas · Berranteiro',
+    canActivate: [exigirSessao],
+    loadComponent: () => import('./paginas/minhas-apostas/minhas-apostas').then((m) => m.MinhasApostas),
+  },
+  {
+    path: 'carteira',
+    title: 'Carteira · Berranteiro',
+    canActivate: [exigirSessao],
+    loadComponent: () => import('./paginas/carteira/carteira').then((m) => m.Carteira),
+  },
   { path: '**', redirectTo: 'corridas' },
 ];

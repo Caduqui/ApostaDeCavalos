@@ -131,3 +131,15 @@ export interface Notificacao {
   lida: boolean;
   criadaEm: string;
 }
+
+export interface Lancamento {
+  id: number;
+  tipo: 'DEPOSITO' | 'APOSTA' | 'PREMIO' | 'ESTORNO';
+  descricao: string;
+  valor: number;
+  saldoApos: number;
+  moeda: Moeda;
+  valorOriginal: number;
+  cotacao: number;
+  criadoEm: string;
+}
