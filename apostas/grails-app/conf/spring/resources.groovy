@@ -16,5 +16,6 @@ beans = {
     tratadorFalhasKafka(DefaultErrorHandler, new FixedBackOff(1000, 60))
     consumidorCorridas(ConsumidorCorridas) {
         bancaService = ref('bancaService')
+        liquidacaoService = ref('liquidacaoService')
     }
 }

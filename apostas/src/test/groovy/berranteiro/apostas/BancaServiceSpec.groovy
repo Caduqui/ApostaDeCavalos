@@ -5,8 +5,6 @@ import berranteiro.apostas.odds.CalculadoraOdds
 import grails.test.hibernate.HibernateSpec
 import grails.testing.services.ServiceUnitTest
 
-import java.time.Instant
-
 class BancaServiceSpec extends HibernateSpec implements ServiceUnitTest<BancaService> {
 
     List<Class> getDomainClasses() {
@@ -58,18 +56,6 @@ class BancaServiceSpec extends HibernateSpec implements ServiceUnitTest<BancaSer
         banca.cavalos[2].odd == '1-5'
         banca.cavalos[0].odd == '2-1'
         banca.favorito == 3
-    }
-
-    void 'congela as odds na largada'() {
-        given:
-        service.fechar(1, Instant.now())
-        Banca.withSession { it.flush(); it.clear() }
-        Banca banca = Banca.findByCorridaId(1)
-        banca.cavalos.find { it.numero == 3 }.totalApostado = 10_000
-
-        expect:
-        service.consultar(1).estado == 'FECHADA'
-        service.consultar(1).cavalos[2].odd == '5-1'
     }
 
     void 'responde 404 sem banca'() {

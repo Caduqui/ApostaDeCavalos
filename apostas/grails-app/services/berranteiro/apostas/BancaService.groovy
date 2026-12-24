@@ -1,11 +1,8 @@
 package berranteiro.apostas
 
 import berranteiro.apostas.erro.NegocioException
-import berranteiro.apostas.odds.Odd
 import grails.gorm.transactions.ReadOnly
 import grails.gorm.transactions.Transactional
-
-import java.time.Instant
 
 class BancaService {
 
@@ -33,28 +30,6 @@ class BancaService {
             ))
         }
         banca.save(failOnError: true)
-    }
-
-    @Transactional
-    void fechar(Long corridaId, Instant largada) {
-        Banca banca = travar(corridaId)
-        if (banca.estado != EstadoBanca.ABERTA) {
-            return
-        }
-        congelarOdds(banca)
-        banca.largadaEm = largada
-        banca.estado = EstadoBanca.FECHADA
-        banca.save(failOnError: true)
-    }
-
-    private static void congelarOdds(Banca banca) {
-        Map<Integer, Odd> odds = banca.odds
-        banca.cavalos.each {
-            Odd odd = odds[it.numero]
-            it.numeradorFinal = odd.numerador
-            it.denominadorFinal = odd.denominador
-            it.premioFinal = odd.premio
-        }
     }
 
     Banca travar(Long numeroCorrida) {

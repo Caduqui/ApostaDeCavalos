@@ -11,6 +11,11 @@ class UrlMappings {
         get '/cotacoes'(controller: 'cotacao', action: 'consultar')
         get '/conversoes'(controller: 'cotacao', action: 'converter')
         get "/corridas/$corridaId/odds"(controller: 'banca', action: 'consultar')
+        post "/corridas/$corridaId/apostas"(controller: 'aposta', action: 'registrar')
+        get '/apostas'(controller: 'aposta', action: 'listar')
+        get '/apostas/corridas'(controller: 'aposta', action: 'listarCorridas')
+        get '/notificacoes'(controller: 'notificacao', action: 'listar')
+        post '/notificacoes/lidas'(controller: 'notificacao', action: 'marcarLidas')
 
         get '/swagger-ui'(controller: 'swagger', action: 'index')
         get '/openapi.yaml'(controller: 'swagger', action: 'especificacao')

@@ -1,6 +1,7 @@
 package berranteiro.apostas
 
 import berranteiro.apostas.odds.CalculadoraOdds
+import berranteiro.apostas.odds.CalculadoraPremios
 import berranteiro.apostas.odds.Odd
 
 class Apresentador {
@@ -32,8 +33,41 @@ class Apresentador {
                 favorito : porChance.first().numero,
                 azarao   : porChance.last().numero,
                 cavalos  : banca.cavalos.sort { it.numero }.collect {
-                    [numero: it.numero, nome: it.nome, odd: odds[it.numero].toString(), premio: odds[it.numero].premio]
+                    Odd odd = odds[it.numero]
+                    [numero: it.numero, nome: it.nome, odd: odd.toString(), premio: odd.premio, retornos: retornos(odd)]
                 },
         ]
+    }
+
+    static Map<String, Object> aposta(Aposta aposta) {
+        return [
+                id       : aposta.id,
+                corridaId: aposta.banca.corridaId,
+                corrida  : aposta.banca.nome,
+                tipo     : aposta.tipo.name(),
+                cavalos  : aposta.numeros.collect { numero ->
+                    [numero: numero, nome: aposta.banca.cavalos.find { it.numero == numero }.nome]
+                },
+                valor    : aposta.valor,
+                custo    : aposta.custo,
+                estado   : aposta.estado.name(),
+                premio   : aposta.premio,
+                criadaEm : aposta.criadaEm.toString(),
+        ]
+    }
+
+    static Map<String, Object> notificacao(Notificacao notificacao) {
+        return [
+                id       : notificacao.id,
+                corridaId: notificacao.corridaId,
+                mensagem : notificacao.mensagem,
+                valor    : notificacao.valor,
+                lida     : notificacao.lida,
+                criadaEm : notificacao.criadaEm.toString(),
+        ]
+    }
+
+    private static Map<String, BigDecimal> retornos(Odd odd) {
+        return [TipoAposta.WIN, TipoAposta.PLACE, TipoAposta.SHOW].collectEntries { [it.name(), CalculadoraPremios.retorno(it, odd)] }
     }
 }

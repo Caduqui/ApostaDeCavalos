@@ -101,6 +101,55 @@ paths:
           description: Odds atuais, ou finais depois da largada
           content: { application/json: { schema: { $ref: "#/components/schemas/Banca" } } }
         "404": { description: Banca ainda não aberta }
+  /corridas/{corridaId}/apostas:
+    post:
+      summary: Aposta em uma corrida
+      security: [{ token: [] }]
+      parameters:
+        - { name: corridaId, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/NovaAposta" } } }
+      responses:
+        "201":
+          description: Aposta registrada
+          content: { application/json: { schema: { $ref: "#/components/schemas/Aposta" } } }
+        "400": { description: Dados inválidos }
+        "409": { description: Saldo insuficiente ou apostas encerradas }
+  /apostas:
+    get:
+      summary: Lista as apostas do usuário
+      security: [{ token: [] }]
+      responses:
+        "200":
+          description: Apostas, da mais recente para a mais antiga
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Aposta" } }
+  /apostas/corridas:
+    get:
+      summary: Lista os ids das corridas em que o usuário apostou
+      security: [{ token: [] }]
+      responses:
+        "200":
+          description: Ids das corridas
+          content: { application/json: { schema: { type: array, items: { type: integer } } } }
+  /notificacoes:
+    get:
+      summary: Lista as notificações do usuário
+      security: [{ token: [] }]
+      responses:
+        "200":
+          description: Notificações
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Notificacao" } }
+  /notificacoes/lidas:
+    post:
+      summary: Marca as notificações como lidas
+      security: [{ token: [] }]
+      responses:
+        "204": { description: Marcadas }
 components:
   securitySchemes:
     token: { type: http, scheme: bearer, bearerFormat: JWT }
@@ -151,4 +200,47 @@ components:
               numero: { type: integer }
               nome: { type: string }
               odd: { type: string, example: 5-1 }
-              premio: { type: number, description: Prêmio para uma aposta de 2,00 }
+              premio: { type: number, description: "Prêmio para uma aposta de 2,00" }
+              retornos:
+                type: object
+                description: Retorno por 1,00 apostado
+                additionalProperties: { type: number }
+    TipoAposta:
+      type: string
+      enum: [WIN, PLACE, SHOW]
+    NovaAposta:
+      type: object
+      required: [tipo, selecao, valor, moeda]
+      properties:
+        tipo: { $ref: "#/components/schemas/TipoAposta" }
+        selecao: { type: array, items: { type: integer }, description: Números dos cavalos }
+        valor: { type: number }
+        moeda: { $ref: "#/components/schemas/Moeda" }
+    Aposta:
+      type: object
+      properties:
+        id: { type: integer }
+        corridaId: { type: integer }
+        corrida: { type: string }
+        tipo: { $ref: "#/components/schemas/TipoAposta" }
+        cavalos:
+          type: array
+          items:
+            type: object
+            properties:
+              numero: { type: integer }
+              nome: { type: string }
+        valor: { type: number }
+        custo: { type: number }
+        estado: { type: string, enum: [PENDENTE, GANHA, PERDIDA, ESTORNADA] }
+        premio: { type: number }
+        criadaEm: { type: string, format: date-time }
+    Notificacao:
+      type: object
+      properties:
+        id: { type: integer }
+        corridaId: { type: integer }
+        mensagem: { type: string }
+        valor: { type: number }
+        lida: { type: boolean }
+        criadaEm: { type: string, format: date-time }
