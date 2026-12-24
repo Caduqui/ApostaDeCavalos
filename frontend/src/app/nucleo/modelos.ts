@@ -65,14 +65,18 @@ export interface NovaCorrida {
 
 export type Moeda = 'BRL' | 'USD' | 'EUR';
 
-export type TipoAposta = 'WIN' | 'PLACE' | 'SHOW';
+export type TipoSimples = 'WIN' | 'PLACE' | 'SHOW';
+
+export type TipoExotica = 'EXACTA' | 'QUINELLA' | 'TRIFECTA' | 'SUPERFECTA';
+
+export type TipoAposta = TipoSimples | TipoExotica;
 
 export interface CavaloBanca {
   numero: number;
   nome: string;
   odd: string;
   premio: number;
-  retornos: Record<TipoAposta, number>;
+  retornos: Record<TipoSimples, number>;
 }
 
 export interface Banca {
@@ -88,8 +92,15 @@ export interface Banca {
 export interface NovaAposta {
   tipo: TipoAposta;
   selecao: number[];
+  box: boolean;
   valor: number;
   moeda: Moeda;
+}
+
+export interface Estimativa {
+  combinacoes: number;
+  retornoMinimo: number;
+  retornoMaximo: number;
 }
 
 export interface Aposta {
@@ -97,6 +108,8 @@ export interface Aposta {
   corridaId: number;
   corrida: string;
   tipo: TipoAposta;
+  box: boolean;
+  combinacoes: number;
   cavalos: { numero: number; nome: string }[];
   valor: number;
   custo: number;

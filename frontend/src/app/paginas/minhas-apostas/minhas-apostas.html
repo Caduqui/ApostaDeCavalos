@@ -24,7 +24,7 @@
                 <td>
                   <a [routerLink]="['/corridas', aposta.corridaId]">{{ aposta.corrida }}</a>
                 </td>
-                <td>{{ rotulos[aposta.tipo] }}</td>
+                <td>{{ rotulos[aposta.tipo] }}{{ aposta.box ? ' Box' : '' }}</td>
                 <td>
                   @for (cavalo of aposta.cavalos; track cavalo.numero) {
                     {{ cavalo.numero }}. {{ cavalo.nome }}{{ $last ? '' : ', ' }}

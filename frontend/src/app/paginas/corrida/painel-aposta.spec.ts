@@ -28,7 +28,8 @@ describe('PainelAposta', () => {
 
   beforeEach(async () => {
     registerLocaleData(localePt);
-    apostas = jasmine.createSpyObj('ApostasService', ['apostar']);
+    apostas = jasmine.createSpyObj('ApostasService', ['apostar', 'estimar']);
+    apostas.estimar.and.returnValue(of({ combinacoes: 2, retornoMinimo: 3, retornoMaximo: 4 }));
     apostas.apostar.and.returnValue(of({ cavalos: [{ numero: 2, nome: 'Relâmpago' }] } as Aposta));
     TestBed.configureTestingModule({
       imports: [PainelAposta],
@@ -66,14 +67,54 @@ describe('PainelAposta', () => {
   });
 
   it('estima o retorno na moeda escolhida e envia a aposta', async () => {
-    await escolher('cavalo', 2);
+    await escolher('cavalo0', 2);
     await escolher('tipo', 1);
     await escolher('moeda', 1);
 
     expect(tela.nativeElement.querySelector('.premio').textContent).toContain('175,00');
 
     await enviar();
-    expect(apostas.apostar).toHaveBeenCalledWith(7, { tipo: 'PLACE', selecao: [2], valor: 10, moeda: 'USD' });
+    expect(apostas.apostar).toHaveBeenCalledWith(7, {
+      tipo: 'PLACE',
+      selecao: [2],
+      box: false,
+      valor: 10,
+      moeda: 'USD',
+    });
     expect(tela.nativeElement.querySelector('[role=status]').textContent).toContain('Relâmpago');
+  });
+
+  it('envia a exótica na ordem escolhida e recusa cavalo repetido', async () => {
+    await escolher('tipo', 3);
+    await escolher('cavalo0', 2);
+    await escolher('cavalo1', 2);
+    await enviar();
+    expect(tela.nativeElement.querySelector('[role=alert]').textContent).toContain('cavalos diferentes');
+
+    await escolher('cavalo1', 1);
+    await enviar();
+    expect(apostas.apostar.calls.mostRecent().args[1]).toEqual(
+      jasmine.objectContaining({ tipo: 'EXACTA', selecao: [2, 1], box: false }),
+    );
+  });
+
+  it('mostra o custo total e a faixa de retorno do Box', async () => {
+    await escolher('tipo', 3);
+    tela.nativeElement.querySelector('[name=box]').click();
+    await tela.whenStable();
+    for (const caixa of tela.nativeElement.querySelectorAll('fieldset input')) {
+      caixa.click();
+    }
+    await tela.whenStable();
+    await new Promise((pronto) => setTimeout(pronto, 300));
+    await tela.whenStable();
+
+    expect(tela.nativeElement.querySelector('.custo').textContent).toContain('20,00');
+    expect(tela.nativeElement.querySelector('.premio').textContent).toMatch(/30,00\s+a\s+R\$\s*40,00/);
+
+    await enviar();
+    expect(apostas.apostar.calls.mostRecent().args[1]).toEqual(
+      jasmine.objectContaining({ tipo: 'EXACTA', selecao: [1, 2], box: true }),
+    );
   });
 });

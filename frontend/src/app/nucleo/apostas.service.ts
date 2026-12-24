@@ -3,7 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 
 import { CarteiraService } from './carteira.service';
-import { Aposta, Banca, NovaAposta } from './modelos';
+import { Aposta, Banca, Estimativa, NovaAposta } from './modelos';
 
 @Injectable({ providedIn: 'root' })
 export class ApostasService {
@@ -16,6 +16,12 @@ export class ApostasService {
 
   listar(): Observable<Aposta[]> {
     return this.http.get<Aposta[]>('/api/apostas/apostas');
+  }
+
+  estimar(corridaId: number, aposta: Pick<NovaAposta, 'tipo' | 'selecao' | 'box'>): Observable<Estimativa> {
+    return this.http.get<Estimativa>(`/api/apostas/corridas/${corridaId}/estimativas`, {
+      params: { tipo: aposta.tipo, selecao: aposta.selecao.join(','), box: aposta.box },
+    });
   }
 
   apostar(corridaId: number, aposta: NovaAposta): Observable<Aposta> {

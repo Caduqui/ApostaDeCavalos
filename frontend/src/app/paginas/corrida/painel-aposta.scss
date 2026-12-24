@@ -6,7 +6,35 @@ form {
 .valor {
   display: grid;
   grid-template-columns: 1fr 96px;
+  align-items: end;
   gap: 12px;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.opcao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+
+  input {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    accent-color: var(--acao);
+  }
 }
 
 dl {
@@ -22,11 +50,16 @@ dl {
   }
 }
 
+dt {
+  flex: none;
+}
+
 dd {
   margin: 0;
 }
 
 .premio {
+  text-align: right;
   font-size: 1.125rem;
   font-weight: 700;
 }
@@ -38,4 +71,9 @@ dd {
 .confirmacao {
   color: var(--acao);
   font-weight: 600;
+}
+
+.premio span {
+  display: block;
+  white-space: nowrap;
 }
