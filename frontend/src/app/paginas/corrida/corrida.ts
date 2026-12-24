@@ -11,6 +11,7 @@ import { mensagemDeErro } from '../../nucleo/erros';
 import { Banca, CorridaDetalhada } from '../../nucleo/modelos';
 import { ROTULO_ESTADO } from '../../nucleo/rotulos';
 import { SessaoService } from '../../nucleo/sessao.service';
+import { TabelasService } from '../../nucleo/tabelas.service';
 import { PainelAposta } from './painel-aposta';
 
 const INTERVALO_ATUALIZACAO_MS = 5000;
@@ -34,13 +35,21 @@ export class CorridaPagina {
   private readonly corridas = inject(CorridasService);
   private readonly apostas = inject(ApostasService);
   private readonly router = inject(Router);
+  private readonly servicoTabelas = inject(TabelasService);
   private readonly recarga = signal(0);
 
   protected readonly sessao = inject(SessaoService);
   protected readonly rotulos = ROTULO_ESTADO;
   protected readonly escolhido = signal<number | null>(null);
   protected readonly largando = signal(false);
-  protected readonly erroLargada = signal('');
+  protected readonly erro = signal('');
+
+  protected readonly tabelas = toSignal(
+    toObservable(this.sessao.token).pipe(
+      switchMap((token) => (token ? this.servicoTabelas.listar().pipe(catchError(() => of([]))) : of([]))),
+    ),
+    { initialValue: [] },
+  );
 
   protected readonly resultado = toSignal(
     combineLatest([toObservable(this.id), toObservable(this.recarga)]).pipe(
@@ -63,15 +72,24 @@ export class CorridaPagina {
     this.recarga.update((valor) => valor + 1);
   }
 
+  protected trocarTabela(evento: Event): void {
+    const tabelaId = Number((evento.target as HTMLSelectElement).value);
+    this.erro.set('');
+    this.servicoTabelas.associar(this.id(), tabelaId).subscribe({
+      next: () => this.atualizar(),
+      error: (erro) => this.erro.set(mensagemDeErro(erro)),
+    });
+  }
+
   protected largar(): void {
-    this.erroLargada.set('');
+    this.erro.set('');
     this.largando.set(true);
     this.corridas
       .largar(this.id())
       .pipe(finalize(() => this.largando.set(false)))
       .subscribe({
         next: () => this.router.navigate(['/corridas', this.id(), 'ao-vivo']),
-        error: (erro) => this.erroLargada.set(mensagemDeErro(erro)),
+        error: (erro) => this.erro.set(mensagemDeErro(erro)),
       });
   }
 

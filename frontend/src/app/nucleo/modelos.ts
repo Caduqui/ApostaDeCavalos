@@ -143,3 +143,19 @@ export interface Lancamento {
   cotacao: number;
   criadoEm: string;
 }
+
+export interface LinhaOdds {
+  numerador: number;
+  denominador: number;
+  premio: number;
+}
+
+export interface NovaTabela {
+  nome: string;
+  linhas: LinhaOdds[];
+}
+
+export interface Tabela extends NovaTabela {
+  id: number;
+  padrao: boolean;
+}

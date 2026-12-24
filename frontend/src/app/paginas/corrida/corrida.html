@@ -19,8 +19,8 @@
           <a class="botao" [routerLink]="['/corridas', corrida.id, 'ao-vivo']">Assistir ao vivo</a>
         }
       </div>
-      @if (erroLargada()) {
-        <p class="erro" role="alert">{{ erroLargada() }}</p>
+      @if (erro()) {
+        <p class="erro" role="alert">{{ erro() }}</p>
       }
 
       <div class="colunas" [class.com-aposta]="corrida.estado === 'AGENDADA'">
@@ -89,6 +89,20 @@
               </tbody>
             </table>
           </div>
+          @if (dados.banca && corrida.estado === 'AGENDADA' && tabelas().length) {
+            <label class="campo tabela-odds">
+              Tabela de odds desta corrida
+              <select (change)="trocarTabela($event)">
+                @for (tabela of tabelas(); track tabela.id) {
+                  <option [value]="tabela.id" [selected]="tabela.id === dados.banca.tabela.id">
+                    {{ tabela.nome }}
+                  </option>
+                }
+              </select>
+            </label>
+          } @else if (dados.banca) {
+            <p class="nota">Tabela de odds: {{ dados.banca.tabela.nome }}</p>
+          }
           <p class="suave nota">Corridas, vitórias e posições são dados fictícios.</p>
         </section>
 

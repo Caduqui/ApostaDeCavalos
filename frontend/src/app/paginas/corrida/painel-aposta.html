@@ -49,7 +49,7 @@
     }
     <div>
       <dt>Retorno estimado</dt>
-      <dd class="premio">{{ (premioEstimado() | currency: 'BRL') ?? 'Escolha um cavalo' }}</dd>
+      <dd class="premio">{{ (premioEstimado() | currency: 'BRL') ?? '–' }}</dd>
     </div>
   </dl>
   <p class="suave">A odd muda com as apostas. Vale a do momento da largada.</p>

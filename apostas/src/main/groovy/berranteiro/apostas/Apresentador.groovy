@@ -39,6 +39,15 @@ class Apresentador {
         ]
     }
 
+    static Map<String, Object> tabela(TabelaOdds tabela) {
+        return [
+                id    : tabela.id,
+                nome  : tabela.nome,
+                padrao: tabela.padrao,
+                linhas: tabela.odds.collect { [numerador: it.numerador, denominador: it.denominador, premio: it.premio] },
+        ]
+    }
+
     static Map<String, Object> aposta(Aposta aposta) {
         return [
                 id       : aposta.id,

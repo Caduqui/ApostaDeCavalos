@@ -1,0 +1,115 @@
+.colunas {
+  display: grid;
+  align-items: start;
+  gap: 24px;
+}
+
+ul {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  button {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 0;
+    border-radius: var(--raio);
+    background: none;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover {
+      background: #dfe7e1;
+    }
+
+    &[aria-current] {
+      background: var(--gramado);
+      color: #fff;
+    }
+  }
+}
+
+form {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.linhas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+  gap: 8px 32px;
+}
+
+fieldset {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+fieldset input {
+  flex: 1 1 56px;
+  width: 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 1px solid #87958c;
+  border-radius: var(--raio);
+
+  &.premio {
+    flex-basis: 84px;
+  }
+}
+
+.invalida input.ng-invalid {
+  border-color: var(--vermelho);
+  box-shadow: 0 0 0 1px var(--vermelho);
+}
+
+.remover {
+  width: 32px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--vermelho);
+  font-size: 1.375rem;
+  cursor: pointer;
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.confirmacao {
+  color: var(--acao);
+  font-weight: 600;
+}
+
+@media (min-width: 900px) {
+  .colunas {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+}

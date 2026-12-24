@@ -42,5 +42,11 @@ export const rotas: Routes = [
     canActivate: [exigirSessao],
     loadComponent: () => import('./paginas/carteira/carteira').then((m) => m.Carteira),
   },
+  {
+    path: 'odds',
+    title: 'Tabelas de odds · Berranteiro',
+    canActivate: [exigirSessao],
+    loadComponent: () => import('./paginas/tabelas/tabelas').then((m) => m.Tabelas),
+  },
   { path: '**', redirectTo: 'corridas' },
 ];
