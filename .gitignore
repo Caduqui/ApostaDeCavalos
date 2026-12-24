@@ -1,0 +1,13 @@
+.gradle/
+build/
+out/
+node_modules/
+dist/
+.angular/
+coverage/
+.idea/
+*.iml
+.vscode/
+.env
+*.log
+.DS_Store
