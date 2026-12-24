@@ -45,6 +45,99 @@ services:
       retries: 10
       start_period: 20s
 
+  corridas:
+    build:
+      context: .
+      dockerfile: infra/servico.Dockerfile
+      args:
+        SERVICO: corridas
+    environment:
+      BANCO_URL: jdbc:postgresql://banco:5432/corridas
+      BANCO_USUARIO: ${BANCO_USUARIO}
+      BANCO_SENHA: ${BANCO_SENHA}
+      KAFKA_SERVIDORES: kafka:29092
+      JWT_SEGREDO: ${JWT_SEGREDO:?defina JWT_SEGREDO no .env}
+    ports:
+      - "127.0.0.1:8091:8091"
+    depends_on:
+      banco:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/8091"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+
+  apostas:
+    build:
+      context: .
+      dockerfile: infra/servico.Dockerfile
+      args:
+        SERVICO: apostas
+    environment:
+      BANCO_URL: jdbc:postgresql://banco:5432/apostas
+      BANCO_USUARIO: ${BANCO_USUARIO}
+      BANCO_SENHA: ${BANCO_SENHA}
+      KAFKA_SERVIDORES: kafka:29092
+      JWT_SEGREDO: ${JWT_SEGREDO:?defina JWT_SEGREDO no .env}
+    ports:
+      - "127.0.0.1:8092:8092"
+    depends_on:
+      banco:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/8092"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+
+  agendador:
+    build:
+      context: .
+      dockerfile: infra/servico.Dockerfile
+      args:
+        SERVICO: agendador
+    environment:
+      BANCO_URL: jdbc:postgresql://banco:5432/agendador
+      BANCO_USUARIO: ${BANCO_USUARIO}
+      BANCO_SENHA: ${BANCO_SENHA}
+      KAFKA_SERVIDORES: kafka:29092
+    ports:
+      - "127.0.0.1:8093:8093"
+    depends_on:
+      banco:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/localhost/8093"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 30s
+    restart: unless-stopped
+
+  frontend:
+    build: frontend
+    ports:
+      - "127.0.0.1:4201:80"
+    depends_on:
+      corridas:
+        condition: service_healthy
+      apostas:
+        condition: service_healthy
+      agendador:
+        condition: service_healthy
+    restart: unless-stopped
+
 volumes:
   dados-banco:
   dados-kafka:
