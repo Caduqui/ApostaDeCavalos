@@ -90,7 +90,7 @@
       <dt>Retorno estimado</dt>
       <dd class="premio">
         @for (retorno of retornos(); track $index) {
-          <span>{{ $first ? '' : 'a ' }}{{ retorno | currency: 'BRL' }}</span>
+          <span>{{ retorno | currency: 'BRL' }}{{ $last ? '' : ' a ' }}</span>
         } @empty {
           –
         }
