@@ -1,0 +1,19 @@
+<header>
+  <div class="barra">
+    <a class="marca" routerLink="/corridas">Berranteiro</a>
+    <nav aria-label="Principal">
+      <a routerLink="/corridas" routerLinkActive="ativo">Corridas</a>
+    </nav>
+    <div class="conta">
+      @if (sessao.usuario(); as usuario) {
+        <span class="nome">{{ usuario.nome }}</span>
+        <button type="button" (click)="sair()">Sair</button>
+      } @else {
+        <a routerLink="/entrar">Entrar</a>
+      }
+    </div>
+  </div>
+</header>
+<main>
+  <router-outlet />
+</main>
