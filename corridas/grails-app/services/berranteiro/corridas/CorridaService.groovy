@@ -78,15 +78,23 @@ class CorridaService {
         if (corrida.estado != EstadoCorrida.EM_ANDAMENTO) {
             return
         }
-        corrida.participantes.each {
-            it.cavalo.registrarResultado(it.ordemChegada)
-            it.jockey.registrarResultado(it.ordemChegada)
-        }
+        corrida.participantes.each { registrarResultado(it) }
         corrida.estado = EstadoCorrida.FINALIZADA
         corrida.finalizadaEm = Instant.now()
         corrida.save(failOnError: true)
         List<Integer> ordem = corrida.participantes.sort { it.ordemChegada }*.numero
         publicadorEventos.publicar(PublicadorEventos.FINALIZADA, id, [corridaId: id, ordemChegada: ordem])
+    }
+
+    private static void registrarResultado(Participante participante) {
+        int vitoria = participante.ordemChegada == 1 ? 1 : 0
+        Cavalo cavalo = participante.cavalo
+        Jockey jockey = participante.jockey
+        cavalo.corridas += 1
+        cavalo.vitorias += vitoria
+        cavalo.ultimasPosicoes = cavalo.ultimasPosicoesCom(participante.ordemChegada)
+        jockey.corridas += 1
+        jockey.vitorias += vitoria
     }
 
     private static Corrida travar(Long id) {

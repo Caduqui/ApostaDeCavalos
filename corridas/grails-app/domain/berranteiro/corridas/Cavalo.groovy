@@ -42,11 +42,7 @@ class Cavalo {
         return (posicoes.sum() as BigDecimal).divide(posicoes.size().toBigDecimal(), 1, RoundingMode.HALF_UP)
     }
 
-    void registrarResultado(int posicao) {
-        corridas++
-        if (posicao == 1) {
-            vitorias++
-        }
-        ultimasPosicoes = ([posicao] + ultimasPosicoes.split(',').toList()).take(LIMITE_ULTIMAS_POSICOES).join(',')
+    String ultimasPosicoesCom(int posicao) {
+        return ([posicao] + ultimasPosicoes.split(',').toList()).take(LIMITE_ULTIMAS_POSICOES).join(',')
     }
 }

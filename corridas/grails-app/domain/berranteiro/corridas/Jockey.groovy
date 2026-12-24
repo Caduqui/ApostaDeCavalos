@@ -27,11 +27,4 @@ class Jockey {
     int getIdade() {
         return Period.between(nascimento, LocalDate.now()).years
     }
-
-    void registrarResultado(int posicao) {
-        corridas++
-        if (posicao == 1) {
-            vitorias++
-        }
-    }
 }

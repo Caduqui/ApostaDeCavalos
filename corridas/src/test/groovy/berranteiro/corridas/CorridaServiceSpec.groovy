@@ -91,11 +91,14 @@ class CorridaServiceSpec extends HibernateSpec implements ServiceUnitTest<Corrid
         when:
         service.finalizar(id)
         service.finalizar(id)
+        Corrida.withSession { it.flush(); it.clear() }
 
         then:
         1 * publicador.publicar('corridas.finalizada', id, { it.ordemChegada.toSorted() == (1..8).toList() })
         Map corrida = service.detalhar(id)
         corrida.participantes*.posicaoFinal.toSorted() == (1..8).toList()
         corrida.participantes*.cavalo*.corridas.every { it == 11 }
+        corrida.participantes*.jockey*.corridas.every { it == 11 }
+        corrida.participantes.every { Cavalo.get(it.cavalo.id).ultimasPosicoes == "${it.posicaoFinal},1,2,3" }
     }
 }

@@ -15,17 +15,9 @@ class CavaloSpec extends Specification {
         cavalo.mediaPosicoes == 2.3
     }
 
-    void 'registra o resultado e guarda só as cinco últimas posições'() {
-        given:
-        Cavalo cavalo = new Cavalo(corridas: 10, vitorias: 3, ultimasPosicoes: '2,3,4,5,6')
-
-        when:
-        cavalo.registrarResultado(1)
-
-        then:
-        cavalo.corridas == 11
-        cavalo.vitorias == 4
-        cavalo.ultimasPosicoes == '1,2,3,4,5'
+    void 'guarda só as cinco últimas posições'() {
+        expect:
+        new Cavalo(ultimasPosicoes: '2,3,4,5,6').ultimasPosicoesCom(1) == '1,2,3,4,5'
     }
 
     void 'gera estatísticas coerentes'() {
