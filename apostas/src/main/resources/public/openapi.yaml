@@ -91,6 +91,16 @@ paths:
         - { name: para, in: query, required: true, schema: { $ref: "#/components/schemas/Moeda" } }
       responses:
         "200": { description: Valor convertido }
+  /corridas/{corridaId}/odds:
+    get:
+      summary: Consulta a banca e as odds de uma corrida
+      parameters:
+        - { name: corridaId, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: Odds atuais, ou finais depois da largada
+          content: { application/json: { schema: { $ref: "#/components/schemas/Banca" } } }
+        "404": { description: Banca ainda não aberta }
 components:
   securitySchemes:
     token: { type: http, scheme: bearer, bearerFormat: JWT }
@@ -120,3 +130,25 @@ components:
         valorOriginal: { type: number }
         cotacao: { type: number }
         criadoEm: { type: string, format: date-time }
+    Banca:
+      type: object
+      properties:
+        corridaId: { type: integer }
+        estado: { type: string, enum: [ABERTA, FECHADA, PAGA] }
+        total: { type: number }
+        tabela:
+          type: object
+          properties:
+            id: { type: integer }
+            nome: { type: string }
+        favorito: { type: integer }
+        azarao: { type: integer }
+        cavalos:
+          type: array
+          items:
+            type: object
+            properties:
+              numero: { type: integer }
+              nome: { type: string }
+              odd: { type: string, example: 5-1 }
+              premio: { type: number, description: Prêmio para uma aposta de 2,00 }

@@ -10,6 +10,7 @@ class UrlMappings {
         post '/carteira/depositos'(controller: 'carteira', action: 'depositar')
         get '/cotacoes'(controller: 'cotacao', action: 'consultar')
         get '/conversoes'(controller: 'cotacao', action: 'converter')
+        get "/corridas/$corridaId/odds"(controller: 'banca', action: 'consultar')
 
         get '/swagger-ui'(controller: 'swagger', action: 'index')
         get '/openapi.yaml'(controller: 'swagger', action: 'especificacao')
