@@ -25,4 +25,33 @@ class Apresentador {
                 vitorias: jockey.vitorias,
         ]
     }
+
+    static Map<String, Object> corrida(Corrida corrida) {
+        return [
+                id               : corrida.id,
+                nome             : corrida.nome,
+                local            : corrida.local,
+                distancia        : corrida.distancia,
+                largadaPrevista  : corrida.largadaPrevista.toString(),
+                estado           : corrida.estado.name(),
+                iniciadaEm       : corrida.iniciadaEm?.toString(),
+                finalizadaEm     : corrida.finalizadaEm?.toString(),
+                quantidadeCavalos: corrida.participantes.size(),
+        ]
+    }
+
+    static Map<String, Object> corridaDetalhada(Corrida corrida) {
+        boolean finalizada = corrida.estado == EstadoCorrida.FINALIZADA
+        return this.corrida(corrida) + [
+                participantes: corrida.participantes.sort { it.numero }.collect {
+                    [
+                            numero       : it.numero,
+                            chanceInicial: it.chanceInicial,
+                            posicaoFinal : finalizada ? it.ordemChegada : null,
+                            cavalo       : cavalo(it.cavalo),
+                            jockey       : jockey(it.jockey),
+                    ]
+                },
+        ]
+    }
 }

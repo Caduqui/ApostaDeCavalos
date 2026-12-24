@@ -2,10 +2,6 @@ grails:
   codegen:
     defaultPackage: berranteiro.corridas
   profile: rest-api
-  cors:
-    enabled: true
-    allowedOrigins:
-      - '${ORIGEM_FRONTEND:http://localhost:4201}'
 server:
   port: 8091
 wikidata:
@@ -32,7 +28,7 @@ dataSource:
   pooled: true
   driverClassName: org.postgresql.Driver
   dialect: org.hibernate.dialect.PostgreSQL10Dialect
-  dbCreate: validate
+  dbCreate: none
   url: '${BANCO_URL:jdbc:postgresql://localhost:5434/corridas}'
   username: '${BANCO_USUARIO:}'
   password: '${BANCO_SENHA:}'
