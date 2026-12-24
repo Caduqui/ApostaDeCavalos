@@ -17,6 +17,10 @@ class ValorMonetario {
         return new ValorMonetario(original: valor, moeda: Moeda.BRL, cotacao: 1.0, emReais: valor)
     }
 
+    ValorMonetario vezes(int quantidade) {
+        return new ValorMonetario(original: original * quantidade, moeda: moeda, cotacao: cotacao, emReais: emReais * quantidade)
+    }
+
     static BigDecimal ler(Object valor) {
         if (!(valor instanceof Number)) {
             throw NegocioException.invalido('Informe o valor em número.')

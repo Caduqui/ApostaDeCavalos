@@ -116,6 +116,27 @@ paths:
           content: { application/json: { schema: { $ref: "#/components/schemas/Aposta" } } }
         "400": { description: Dados inválidos }
         "409": { description: Saldo insuficiente ou apostas encerradas }
+  /corridas/{corridaId}/estimativas:
+    get:
+      summary: Estima o retorno de uma aposta
+      security: [{ token: [] }]
+      parameters:
+        - { name: corridaId, in: path, required: true, schema: { type: integer } }
+        - { name: tipo, in: query, required: true, schema: { $ref: "#/components/schemas/TipoAposta" } }
+        - { name: selecao, in: query, required: true, description: Números separados por vírgula, schema: { type: string } }
+        - { name: box, in: query, schema: { type: boolean } }
+      responses:
+        "200":
+          description: Retorno por 1,00 apostado em cada combinação
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  combinacoes: { type: integer }
+                  retornoMinimo: { type: number }
+                  retornoMaximo: { type: number }
+        "400": { description: Seleção inválida }
   /apostas:
     get:
       summary: Lista as apostas do usuário
@@ -260,13 +281,14 @@ components:
                 additionalProperties: { type: number }
     TipoAposta:
       type: string
-      enum: [WIN, PLACE, SHOW]
+      enum: [WIN, PLACE, SHOW, EXACTA, QUINELLA, TRIFECTA, SUPERFECTA]
     NovaAposta:
       type: object
       required: [tipo, selecao, valor, moeda]
       properties:
         tipo: { $ref: "#/components/schemas/TipoAposta" }
-        selecao: { type: array, items: { type: integer }, description: Números dos cavalos }
+        selecao: { type: array, items: { type: integer }, description: "Números dos cavalos, na ordem de chegada" }
+        box: { type: boolean, default: false, description: Só para apostas exóticas }
         valor: { type: number }
         moeda: { $ref: "#/components/schemas/Moeda" }
     Aposta:
@@ -283,7 +305,9 @@ components:
             properties:
               numero: { type: integer }
               nome: { type: string }
-        valor: { type: number }
+        box: { type: boolean }
+        combinacoes: { type: integer }
+        valor: { type: number, description: Valor por combinação }
         custo: { type: number }
         estado: { type: string, enum: [PENDENTE, GANHA, PERDIDA, ESTORNADA] }
         premio: { type: number }

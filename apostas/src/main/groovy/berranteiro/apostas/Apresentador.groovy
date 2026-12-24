@@ -50,18 +50,20 @@ class Apresentador {
 
     static Map<String, Object> aposta(Aposta aposta) {
         return [
-                id       : aposta.id,
-                corridaId: aposta.banca.corridaId,
-                corrida  : aposta.banca.nome,
-                tipo     : aposta.tipo.name(),
-                cavalos  : aposta.numeros.collect { numero ->
+                id         : aposta.id,
+                corridaId  : aposta.banca.corridaId,
+                corrida    : aposta.banca.nome,
+                tipo       : aposta.tipo.name(),
+                cavalos    : aposta.numeros.collect { numero ->
                     [numero: numero, nome: aposta.banca.cavalos.find { it.numero == numero }.nome]
                 },
-                valor    : aposta.valor,
-                custo    : aposta.custo,
-                estado   : aposta.estado.name(),
-                premio   : aposta.premio,
-                criadaEm : aposta.criadaEm.toString(),
+                box        : aposta.box,
+                combinacoes: aposta.combinacoes,
+                valor      : aposta.valor,
+                custo      : aposta.custo,
+                estado     : aposta.estado.name(),
+                premio     : aposta.premio,
+                criadaEm   : aposta.criadaEm.toString(),
         ]
     }
 

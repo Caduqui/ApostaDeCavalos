@@ -12,8 +12,14 @@ class CalculadoraPremios {
         return 1 + (odd.retorno - 1) / DIVISOR_LUCRO[tipo]
     }
 
-    static boolean acertou(TipoAposta tipo, List<Integer> selecao, List<Integer> ordemChegada) {
-        return selecao.first() in ordemChegada.take(tipo.posicoes)
+    static BigDecimal retorno(TipoAposta tipo, List<Integer> combinacao, Map<Integer, Odd> odds) {
+        return tipo.exotica ? CalculadoraExoticas.retorno(tipo, combinacao, odds) : retorno(tipo, odds[combinacao.first()])
+    }
+
+    static boolean acertou(TipoAposta tipo, List<Integer> selecao, boolean box, List<Integer> ordemChegada) {
+        return tipo.exotica ?
+                CalculadoraExoticas.acertou(tipo, selecao, box, ordemChegada) :
+                selecao.first() in ordemChegada.take(tipo.posicoes)
     }
 
     static BigDecimal premio(BigDecimal valor, BigDecimal retorno) {

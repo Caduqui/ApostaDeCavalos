@@ -48,7 +48,7 @@ class ApostaServiceSpec extends HibernateSpec implements ServiceUnitTest<ApostaS
         ordem.add(posicao - 1, 3)
 
         expect:
-        CalculadoraPremios.acertou(tipo, [3], ordem) == acerto
+        CalculadoraPremios.acertou(tipo, [3], false, ordem) == acerto
 
         where:
         tipo             | posicao | acerto
@@ -138,6 +138,31 @@ class ApostaServiceSpec extends HibernateSpec implements ServiceUnitTest<ApostaS
 
         then:
         Notificacao.list()*.lida == [true]
+    }
+
+    void 'Exacta Box cobra cada combinação, não mexe na banca e paga a vencedora'() {
+        given:
+        Map aposta = service.registrar(usuarioId, 1, new DadosAposta([
+                tipo: 'EXACTA', selecao: [1, 2, 3], box: true, valor: 2, moeda: 'BRL',
+        ]))
+        Map estimativa = service.estimar(1, new SelecaoAposta('EXACTA', [3, 1], false))
+        limparSessao()
+
+        when:
+        liquidacao.fechar(1, Instant.now())
+        limparSessao()
+        liquidacao.pagar(1, [3, 1, 2, 4, 5, 6])
+        limparSessao()
+        Map paga = service.listar(usuarioId).first()
+
+        then:
+        aposta.combinacoes == 6
+        aposta.custo == 12
+        service.bancaService.consultar(1).total == 10_000
+        paga.estado == 'GANHA'
+        paga.premio == CalculadoraPremios.premio(2.0, estimativa.retornoMinimo)
+        saldo() == 100 - 12 + paga.premio
+        Notificacao.first().mensagem.contains('Exacta Box')
     }
 
     void 'não paga antes de fechar a banca'() {

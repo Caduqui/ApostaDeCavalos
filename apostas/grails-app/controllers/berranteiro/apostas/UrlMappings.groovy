@@ -16,6 +16,7 @@ class UrlMappings {
         post '/tabelas'(controller: 'tabelaOdds', action: 'criar')
         put "/tabelas/$id"(controller: 'tabelaOdds', action: 'alterar')
         post "/corridas/$corridaId/apostas"(controller: 'aposta', action: 'registrar')
+        get "/corridas/$corridaId/estimativas"(controller: 'aposta', action: 'estimar')
         get '/apostas'(controller: 'aposta', action: 'listar')
         get '/apostas/corridas'(controller: 'aposta', action: 'listarCorridas')
         get '/notificacoes'(controller: 'notificacao', action: 'listar')

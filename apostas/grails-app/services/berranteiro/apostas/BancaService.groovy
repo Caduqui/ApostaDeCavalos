@@ -8,11 +8,7 @@ class BancaService {
 
     @ReadOnly
     Map<String, Object> consultar(Long corridaId) {
-        Banca banca = Banca.findByCorridaId(corridaId)
-        if (!banca) {
-            throw NegocioException.naoEncontrado('A banca desta corrida ainda não abriu.')
-        }
-        return Apresentador.banca(banca)
+        return Apresentador.banca(buscar(corridaId))
     }
 
     @Transactional
@@ -32,11 +28,19 @@ class BancaService {
         banca.save(failOnError: true)
     }
 
+    Banca buscar(Long corridaId) {
+        return existente(Banca.findByCorridaId(corridaId))
+    }
+
     Banca travar(Long numeroCorrida) {
         Long id = Banca.where { corridaId == numeroCorrida }.projections { property('id') }.get() as Long
-        if (!id) {
+        return existente(id ? Banca.lock(id) : null)
+    }
+
+    private static Banca existente(Banca banca) {
+        if (!banca) {
             throw NegocioException.naoEncontrado('A banca desta corrida ainda não abriu.')
         }
-        return Banca.lock(id)
+        return banca
     }
 }

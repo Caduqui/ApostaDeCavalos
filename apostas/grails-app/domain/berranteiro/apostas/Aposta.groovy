@@ -8,13 +8,15 @@ class Aposta {
     Banca banca
     TipoAposta tipo
     String selecao
+    boolean box = false
+    int combinacoes = 1
     BigDecimal valor
     BigDecimal custo
     EstadoAposta estado = EstadoAposta.PENDENTE
     BigDecimal premio = 0
     Instant criadaEm = Instant.now()
 
-    static transients = ['numeros']
+    static transients = ['numeros', 'rotulo']
 
     static constraints = {
         selecao maxSize: 40
@@ -31,5 +33,9 @@ class Aposta {
 
     List<Integer> getNumeros() {
         return selecao.split(',')*.toInteger()
+    }
+
+    String getRotulo() {
+        return box ? "${tipo.rotulo} Box" : tipo.rotulo
     }
 }
