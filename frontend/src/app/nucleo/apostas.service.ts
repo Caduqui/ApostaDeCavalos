@@ -14,6 +14,10 @@ export class ApostasService {
     return this.http.get<Banca>(`/api/apostas/corridas/${corridaId}/odds`);
   }
 
+  listar(): Observable<Aposta[]> {
+    return this.http.get<Aposta[]>('/api/apostas/apostas');
+  }
+
   apostar(corridaId: number, aposta: NovaAposta): Observable<Aposta> {
     return this.http
       .post<Aposta>(`/api/apostas/corridas/${corridaId}/apostas`, aposta)

@@ -1,0 +1,97 @@
+h1 {
+  margin-top: 8px;
+}
+
+.acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.colunas {
+  display: grid;
+  align-items: start;
+  gap: 24px;
+}
+
+.pista {
+  min-width: 0;
+  overflow: hidden;
+  border: 6px solid #fff;
+  border-radius: 12px;
+  background: var(--gramado-claro);
+}
+
+.raia {
+  position: relative;
+  padding: 0 40px 0 12px;
+
+  & + .raia {
+    border-top: 1px dashed rgb(255 255 255 / 35%);
+  }
+
+  &::after {
+    position: absolute;
+    inset: 0 34px 0 auto;
+    width: 6px;
+    background: repeating-linear-gradient(#fff 0 8px, #1c1c1c 8px 16px);
+    content: '';
+  }
+}
+
+.percurso {
+  position: relative;
+  height: 52px;
+  margin-left: 32px;
+}
+
+.cavalo {
+  position: absolute;
+  top: 10px;
+  right: calc(100% - var(--progresso));
+  z-index: 1;
+  transition: right 500ms linear;
+}
+
+.nome {
+  position: absolute;
+  top: 4px;
+  right: 40px;
+  color: #fff;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 60%);
+  white-space: nowrap;
+}
+
+ol,
+ul {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+ol li {
+  display: grid;
+  grid-template-columns: 32px 32px 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.premiado {
+  font-weight: 700;
+}
+
+.total {
+  margin-top: 4px;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+@media (min-width: 900px) {
+  .colunas {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+}

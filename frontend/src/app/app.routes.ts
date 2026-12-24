@@ -25,5 +25,10 @@ export const rotas: Routes = [
     title: 'Corrida · Berranteiro',
     loadComponent: () => import('./paginas/corrida/corrida').then((m) => m.CorridaPagina),
   },
+  {
+    path: 'corridas/:id/ao-vivo',
+    title: 'Ao vivo · Berranteiro',
+    loadComponent: () => import('./paginas/ao-vivo/ao-vivo').then((m) => m.AoVivo),
+  },
   { path: '**', redirectTo: 'corridas' },
 ];

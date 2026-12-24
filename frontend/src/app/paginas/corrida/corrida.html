@@ -15,6 +15,9 @@
             Dar a largada
           </button>
         }
+        @if (corrida.estado === 'EM_ANDAMENTO') {
+          <a class="botao" [routerLink]="['/corridas', corrida.id, 'ao-vivo']">Assistir ao vivo</a>
+        }
       </div>
       @if (erroLargada()) {
         <p class="erro" role="alert">{{ erroLargada() }}</p>

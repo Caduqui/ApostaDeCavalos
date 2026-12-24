@@ -1,7 +1,7 @@
 import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, numberAttribute, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { catchError, combineLatest, finalize, forkJoin, map, of, retry, switchMap, timer } from 'rxjs';
 
 import { Manta } from '../../componentes/manta';
@@ -33,6 +33,7 @@ export class CorridaPagina {
 
   private readonly corridas = inject(CorridasService);
   private readonly apostas = inject(ApostasService);
+  private readonly router = inject(Router);
   private readonly recarga = signal(0);
 
   protected readonly sessao = inject(SessaoService);
@@ -69,7 +70,7 @@ export class CorridaPagina {
       .largar(this.id())
       .pipe(finalize(() => this.largando.set(false)))
       .subscribe({
-        next: () => this.atualizar(),
+        next: () => this.router.navigate(['/corridas', this.id(), 'ao-vivo']),
         error: (erro) => this.erroLargada.set(mensagemDeErro(erro)),
       });
   }

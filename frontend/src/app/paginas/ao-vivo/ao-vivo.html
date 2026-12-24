@@ -1,0 +1,87 @@
+<div class="pagina">
+  <div class="cabecalho">
+    <div>
+      @if (quadro(); as atual) {
+        <span class="estado" [class]="atual.estado">{{ rotulos[atual.estado] }}</span>
+      }
+      <h1>{{ corrida()?.nome ?? 'Corrida' }}</h1>
+    </div>
+    <div class="acoes">
+      @if (quadro()?.estado === 'AGENDADA' && sessao.usuario()) {
+        <button type="button" class="botao" [disabled]="largando()" (click)="largar()">Dar a largada</button>
+      }
+      <a class="botao botao-secundario" [routerLink]="['/corridas', id()]">Ver cavalos e odds</a>
+    </div>
+  </div>
+
+  @if (erro()) {
+    <p class="painel erro" role="alert">{{ erro() }}</p>
+  }
+
+  @if (quadro(); as atual) {
+    <div class="colunas">
+      <section class="pista" aria-label="Pista">
+        @for (cavalo of atual.cavalos; track cavalo.numero) {
+          <div class="raia">
+            <div class="percurso" [style.--progresso]="cavalo.progresso + '%'">
+              <div class="cavalo">
+                <span class="nome">{{ cavalo.nome }}</span>
+                <app-manta [numero]="cavalo.numero" />
+              </div>
+            </div>
+          </div>
+        }
+      </section>
+
+      <section class="painel">
+        <h2>{{ atual.estado === 'FINALIZADA' ? 'Resultado final' : 'Posições' }}</h2>
+        <ol>
+          @for (cavalo of classificacao(); track cavalo.numero) {
+            <li [class.premiado]="atual.estado === 'FINALIZADA' && (cavalo.posicao ?? 9) <= 3">
+              <strong>{{ cavalo.posicao ? cavalo.posicao + 'º' : '–' }}</strong>
+              <app-manta [numero]="cavalo.numero" />
+              <span>{{ cavalo.nome }}</span>
+            </li>
+          }
+        </ol>
+      </section>
+    </div>
+
+    @if (atual.estado === 'FINALIZADA' && sessao.usuario()) {
+      <section class="painel resultado" role="status">
+        <h2>Suas apostas</h2>
+        @if (minhasApostas(); as apostas) {
+          @if (apostas.length) {
+            <p class="total">
+              {{
+                totalGanho()
+                  ? 'Você ganhou ' + (totalGanho() | currency: 'BRL')
+                  : 'Desta vez não houve prêmio'
+              }}
+            </p>
+            <ul>
+              @for (aposta of apostas; track aposta.id) {
+                <li>
+                  <span class="estado" [class]="aposta.estado">{{ rotulosEstadoAposta[aposta.estado] }}</span>
+                  {{ rotulosAposta[aposta.tipo] }}, {{ aposta.custo | currency: 'BRL' }} em
+                  @for (cavalo of aposta.cavalos; track cavalo.numero) {
+                    {{ cavalo.nome }}{{ $last ? '' : ', ' }}
+                  }
+                  @if (aposta.premio) {
+                    <strong>{{ aposta.premio | currency: 'BRL' }}</strong>
+                  }
+                </li>
+              }
+            </ul>
+          } @else {
+            <p>Você não apostou nesta corrida.</p>
+          }
+        } @else {
+          <p>Calculando os prêmios…</p>
+        }
+      </section>
+    }
+  } @else if (!erro()) {
+    <p class="suave" role="status">Conectando à transmissão…</p>
+  }
+</div>

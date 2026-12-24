@@ -1,4 +1,4 @@
-import { EstadoCorrida, Moeda, TipoAposta } from './modelos';
+import { Aposta, EstadoCorrida, Moeda, TipoAposta } from './modelos';
 
 export const ROTULO_ESTADO: Record<EstadoCorrida, string> = {
   AGENDADA: 'Agendada',
@@ -17,3 +17,14 @@ export const MOEDAS: { valor: Moeda; rotulo: string }[] = [
   { valor: 'USD', rotulo: 'Dólar (USD)' },
   { valor: 'EUR', rotulo: 'Euro (EUR)' },
 ];
+
+export const ROTULO_APOSTA = Object.fromEntries(
+  TIPOS_APOSTA.map((tipo) => [tipo.valor, tipo.rotulo]),
+) as Record<TipoAposta, string>;
+
+export const ROTULO_ESTADO_APOSTA: Record<Aposta['estado'], string> = {
+  PENDENTE: 'Pendente',
+  GANHA: 'Ganha',
+  PERDIDA: 'Perdida',
+  ESTORNADA: 'Devolvida',
+};

@@ -109,3 +109,25 @@ export interface Cotacoes {
   cotacoes: Partial<Record<Moeda, number>>;
   atualizadaEm: string | null;
 }
+
+export interface CavaloQuadro {
+  numero: number;
+  nome: string;
+  progresso: number;
+  posicao: number | null;
+}
+
+export interface Quadro {
+  corridaId: number;
+  estado: EstadoCorrida;
+  cavalos: CavaloQuadro[];
+}
+
+export interface Notificacao {
+  id: number;
+  corridaId: number;
+  mensagem: string;
+  valor: number;
+  lida: boolean;
+  criadaEm: string;
+}

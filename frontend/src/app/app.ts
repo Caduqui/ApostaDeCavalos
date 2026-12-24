@@ -2,12 +2,13 @@ import { CurrencyPipe } from '@angular/common';
 import { Component, effect, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
+import { Avisos } from './componentes/avisos';
 import { CarteiraService } from './nucleo/carteira.service';
 import { SessaoService } from './nucleo/sessao.service';
 
 @Component({
   selector: 'app-root',
-  imports: [CurrencyPipe, RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [Avisos, CurrencyPipe, RouterLink, RouterLinkActive, RouterOutlet],
   templateUrl: './app.html',
   styleUrl: './app.scss',
 })
