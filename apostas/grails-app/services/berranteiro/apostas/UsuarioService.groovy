@@ -55,6 +55,7 @@ class UsuarioService {
         }
         try {
             usuario.save(failOnError: true, flush: true)
+            new Carteira(usuario: usuario).save(failOnError: true)
         } catch (DataIntegrityViolationException ignored) {
             throw emailEmUso()
         }

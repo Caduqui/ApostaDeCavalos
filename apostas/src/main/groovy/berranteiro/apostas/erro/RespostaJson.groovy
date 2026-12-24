@@ -1,6 +1,7 @@
 package berranteiro.apostas.erro
 
 import com.fasterxml.jackson.core.JsonProcessingException
+import com.fasterxml.jackson.databind.DeserializationFeature
 import com.fasterxml.jackson.databind.ObjectMapper
 import org.slf4j.LoggerFactory
 
@@ -27,7 +28,8 @@ trait RespostaJson {
 
     Map lerCorpo() {
         try {
-            Object corpo = new ObjectMapper().readValue(request.inputStream, Object)
+            ObjectMapper leitor = new ObjectMapper().enable(DeserializationFeature.USE_BIG_DECIMAL_FOR_FLOATS)
+            Object corpo = leitor.readValue(request.inputStream, Object)
             if (corpo instanceof Map) {
                 return corpo as Map
             }

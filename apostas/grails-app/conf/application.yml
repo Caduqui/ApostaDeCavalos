@@ -4,6 +4,8 @@ grails:
   profile: rest-api
 server:
   port: 8092
+cotacao:
+  url: '${COTACAO_URL:https://economia.awesomeapi.com.br/json/last}'
 jwt:
   segredo: '${JWT_SEGREDO:}'
 spring:

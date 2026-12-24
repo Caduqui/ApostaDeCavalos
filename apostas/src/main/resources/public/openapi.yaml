@@ -41,6 +41,56 @@ paths:
           description: Usuário autenticado
           content: { application/json: { schema: { $ref: "#/components/schemas/Sessao" } } }
         "401": { description: E-mail ou senha incorretos }
+  /carteira:
+    get:
+      summary: Consulta o saldo
+      security: [{ token: [] }]
+      responses:
+        "200": { description: Saldo em BRL }
+  /carteira/extrato:
+    get:
+      summary: Lista os lançamentos
+      security: [{ token: [] }]
+      responses:
+        "200":
+          description: Lançamentos, do mais recente para o mais antigo
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Lancamento" } }
+  /carteira/depositos:
+    post:
+      summary: Deposita um valor fictício
+      security: [{ token: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [valor, moeda]
+              properties:
+                valor: { type: number, maximum: 100000 }
+                moeda: { $ref: "#/components/schemas/Moeda" }
+      responses:
+        "201":
+          description: Depósito lançado
+          content: { application/json: { schema: { $ref: "#/components/schemas/Lancamento" } } }
+        "400": { description: Dados inválidos }
+        "503": { description: Cotação indisponível }
+  /cotacoes:
+    get:
+      summary: Cotação atual do dólar e do euro
+      responses:
+        "200": { description: Cotações em BRL }
+  /conversoes:
+    get:
+      summary: Converte um valor entre moedas
+      parameters:
+        - { name: valor, in: query, required: true, schema: { type: number } }
+        - { name: de, in: query, required: true, schema: { $ref: "#/components/schemas/Moeda" } }
+        - { name: para, in: query, required: true, schema: { $ref: "#/components/schemas/Moeda" } }
+      responses:
+        "200": { description: Valor convertido }
 components:
   securitySchemes:
     token: { type: http, scheme: bearer, bearerFormat: JWT }
@@ -55,3 +105,18 @@ components:
             id: { type: integer }
             nome: { type: string }
             email: { type: string }
+    Moeda:
+      type: string
+      enum: [BRL, USD, EUR]
+    Lancamento:
+      type: object
+      properties:
+        id: { type: integer }
+        tipo: { type: string, enum: [DEPOSITO, APOSTA, PREMIO, ESTORNO] }
+        descricao: { type: string }
+        valor: { type: number }
+        saldoApos: { type: number }
+        moeda: { $ref: "#/components/schemas/Moeda" }
+        valorOriginal: { type: number }
+        cotacao: { type: number }
+        criadoEm: { type: string, format: date-time }

@@ -10,6 +10,7 @@ class AutenticacaoInterceptor implements RespostaJson {
     AutenticacaoInterceptor() {
         matchAll()
                 .excludes(controller: 'usuario')
+                .excludes(controller: 'cotacao')
                 .excludes(controller: 'swagger')
                 .excludes(controller: 'erro')
     }

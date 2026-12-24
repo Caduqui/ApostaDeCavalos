@@ -12,7 +12,7 @@ class UsuarioServiceSpec extends HibernateSpec implements ServiceUnitTest<Usuari
     static final String SEGREDO = 'segredo-de-teste-com-mais-de-32-bytes'
 
     List<Class> getDomainClasses() {
-        return [Usuario]
+        return [Usuario, Carteira]
     }
 
     void setup() {
@@ -29,6 +29,7 @@ class UsuarioServiceSpec extends HibernateSpec implements ServiceUnitTest<Usuari
         sessao.usuario.email == 'ana@teste.com'
         new ValidadorToken(SEGREDO).usuarioId("Bearer ${sessao.token}") == sessao.usuario.id
         Usuario.get(sessao.usuario.id).senhaHash != 'senha-forte'
+        Carteira.list()*.saldo == [0]
     }
 
     void 'entra com a senha certa e recusa o resto'() {
