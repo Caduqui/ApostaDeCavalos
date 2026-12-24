@@ -1,0 +1,13 @@
+package berranteiro.corridas
+
+class UrlMappings {
+
+    static mappings = {
+        get '/swagger-ui'(controller: 'swagger', action: 'index')
+        get '/openapi.yaml'(controller: 'swagger', action: 'especificacao')
+
+        '404'(controller: 'erro', action: 'naoEncontrado')
+        '405'(controller: 'erro', action: 'metodoNaoPermitido')
+        '500'(controller: 'erro', action: 'inesperado')
+    }
+}

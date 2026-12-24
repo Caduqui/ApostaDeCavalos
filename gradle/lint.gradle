@@ -1,0 +1,27 @@
+def regras = file("${rootDir}/../config/codenarc/regras.groovy")
+
+configurations {
+    codenarcLint
+}
+
+dependencies {
+    codenarcLint "org.codenarc:CodeNarc:3.6.0"
+}
+
+tasks.register("lint", JavaExec) {
+    group = "verification"
+    classpath = configurations.codenarcLint
+    mainClass = "org.codenarc.CodeNarc"
+    args "-basedir=.",
+            "-includes=src/**/*.groovy,grails-app/**/*.groovy",
+            "-rulesetfiles=file:${regras}",
+            "-failOnError=true",
+            "-report=console",
+            "-maxPriority1Violations=0",
+            "-maxPriority2Violations=0",
+            "-maxPriority3Violations=0"
+}
+
+tasks.named("check") {
+    dependsOn tasks.named("lint")
+}

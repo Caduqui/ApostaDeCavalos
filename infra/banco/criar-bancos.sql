@@ -1,0 +1,3 @@
+CREATE DATABASE corridas;
+CREATE DATABASE apostas;
+CREATE DATABASE agendador;
