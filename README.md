@@ -26,4 +26,4 @@ docker compose up -d --build
 (cd frontend && npm ci && npm run lint && npm test)
 ```
 
-Requer JDK 17 e Node 24. Cavalos e jockeys vêm do Wikidata; as estatísticas são fictícias.
+Requer JDK 17 e Node 24. Cavalos e jockeys vêm do Wikidata.
