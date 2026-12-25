@@ -1,57 +1,120 @@
 h1 {
-  margin-top: 8px;
-}
-
-.colunas {
-  display: grid;
-  align-items: start;
-  gap: 24px;
+  margin: 8px 0 4px;
 }
 
 section {
   display: grid;
-  gap: 12px;
-  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+
+.colunas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 28px;
+}
+
+details {
+  max-width: 70ch;
+
+  p {
+    padding-top: 4px;
+  }
+}
+
+summary {
+  width: fit-content;
+  color: var(--vinho);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+tbody tr {
+  transition: background-color 150ms ease-out;
 }
 
 .escolhido {
-  background: #fdf6dc;
+  background: var(--salmao-claro);
+}
+
+.cavalo strong {
+  margin-right: 8px;
+  white-space: nowrap;
 }
 
 .escolher {
-  min-height: 32px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--acao);
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  min-width: 76px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--vinho);
+  background: var(--superficie);
+  color: var(--vinho);
+  font-weight: inherit;
   cursor: pointer;
+  transition: background-color 150ms ease-out;
+
+  /* A linha inteira escolhe o cavalo. */
+  &::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  &[aria-pressed='true'] {
+    background: var(--vinho);
+    color: #fff;
+  }
+}
+
+tr:has(.escolher) {
+  position: relative;
+
+  &:hover {
+    background: var(--salmao-claro);
+
+    .escolher:not([aria-pressed='true']) {
+      background: var(--salmao);
+    }
+  }
 }
 
 .detalhe {
   display: block;
   color: var(--texto-suave);
   font-size: 0.875rem;
+  font-weight: 400;
 }
 
-.odd {
-  font-size: 1.125rem;
+.odd,
+.chegada {
+  font-family: var(--titulo);
+  font-size: 1.25rem;
   font-weight: 700;
+
+  .detalhe {
+    font-family: 'Red Hat Text', sans-serif;
+  }
+}
+
+.mudou {
+  background: var(--salmao-claro);
+}
+
+.retorno {
+  font-weight: 600;
 }
 
 .marca {
-  margin-left: 8px;
-  padding: 1px 8px;
-  border: 1px solid var(--borda);
-  border-radius: 999px;
-  font-size: 0.8125rem;
+  display: inline-block;
+  padding: 1px 7px;
+  background: var(--neutro);
+  font-size: 0.875rem;
   font-weight: 600;
 
   &.favorito {
-    border-color: var(--amarelo);
-    background: var(--amarelo);
+    background: var(--vinho);
+    color: #fff;
   }
 }
 
@@ -59,12 +122,98 @@ section {
   font-size: 0.875rem;
 }
 
-@media (min-width: 1000px) {
-  .com-aposta {
-    grid-template-columns: minmax(0, 1fr) 300px;
-  }
+.atalho {
+  position: sticky;
+  bottom: 16px;
+  z-index: 3;
+  box-shadow: 0 8px 24px rgb(36 16 26 / 30%);
+}
+
+.aposta {
+  scroll-margin-top: 16px;
 }
 
 .tabela-odds {
   max-width: 320px;
+}
+
+@media (min-width: 1080px) {
+  .com-aposta {
+    grid-template-columns: minmax(0, 1fr) 340px;
+  }
+
+  .aposta {
+    position: sticky;
+    top: 16px;
+  }
+
+  .atalho {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  table,
+  tbody {
+    display: block;
+  }
+
+  tbody tr {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: 2px 12px;
+    margin: 0 -16px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--borda);
+
+    &:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  .tabela {
+    overflow: visible;
+  }
+
+  .tabela td {
+    padding: 0;
+    border: 0;
+  }
+
+  .chegada {
+    grid-column: 1 / -1;
+  }
+
+  .peca {
+    grid-row: span 2;
+  }
+
+  .cavalo {
+    grid-row: span 2;
+  }
+
+  .retorno {
+    grid-column: 3;
+  }
+
+  .tabela .jockey,
+  .tabela .historico {
+    grid-column: 2 / -1;
+    order: 1;
+    color: var(--texto-suave);
+    font-size: 0.875rem;
+    text-align: left;
+
+    &::before {
+      content: attr(data-rotulo) ': ';
+    }
+  }
 }

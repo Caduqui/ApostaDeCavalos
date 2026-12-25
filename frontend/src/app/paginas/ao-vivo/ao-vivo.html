@@ -23,11 +23,15 @@
       <section class="pista" aria-label="Pista">
         @for (cavalo of atual.cavalos; track cavalo.numero) {
           <div class="raia">
-            <div class="percurso" [style.--progresso]="cavalo.progresso + '%'">
-              <div class="cavalo">
-                <span class="nome">{{ cavalo.nome }}</span>
-                <app-manta [numero]="cavalo.numero" />
-              </div>
+            <span class="nome"
+              ><strong>{{ cavalo.numero }}</strong> {{ cavalo.nome }}</span
+            >
+            <div class="percurso">
+              <app-icone-cavalo
+                [style.--progresso]="cavalo.progresso / 100"
+                [numero]="cavalo.numero"
+                [correndo]="atual.estado === 'EM_ANDAMENTO' && cavalo.progresso < 100"
+              />
             </div>
           </div>
         }

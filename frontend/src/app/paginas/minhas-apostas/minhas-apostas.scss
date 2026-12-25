@@ -1,0 +1,9 @@
+.cavalo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  & + .cavalo {
+    margin-top: 6px;
+  }
+}

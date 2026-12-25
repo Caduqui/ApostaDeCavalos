@@ -1,6 +1,9 @@
 <header>
   <div class="barra">
-    <a class="marca" routerLink="/corridas">Berranteiro</a>
+    <a class="marca" routerLink="/corridas">
+      <app-icone-cavalo />
+      Berranteiro
+    </a>
     <nav aria-label="Principal">
       <a routerLink="/corridas" routerLinkActive="ativo">Corridas</a>
       @if (sessao.usuario()) {

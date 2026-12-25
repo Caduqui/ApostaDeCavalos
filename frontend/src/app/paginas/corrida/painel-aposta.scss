@@ -1,13 +1,10 @@
-form {
-  display: grid;
-  gap: 16px;
+:host {
+  display: block;
 }
 
-.valor {
+form {
   display: grid;
-  grid-template-columns: 1fr 96px;
-  align-items: end;
-  gap: 12px;
+  gap: 20px;
 }
 
 fieldset {
@@ -18,28 +15,78 @@ fieldset {
 }
 
 legend {
+  margin-bottom: 6px;
   padding: 0;
   font-weight: 600;
 }
 
-.opcao {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  cursor: pointer;
+.tipos {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+
+  label {
+    position: relative;
+    grid-column: span 3;
+    cursor: pointer;
+
+    &.simples {
+      grid-column: span 2;
+    }
+  }
 
   input {
-    flex: none;
-    width: 20px;
-    height: 20px;
-    accent-color: var(--acao);
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
   }
+
+  span {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    border: 1px solid var(--borda-campo);
+    font-weight: 600;
+  }
+
+  label:hover span {
+    background: var(--salmao-claro);
+  }
+
+  input:checked + span {
+    border-color: var(--vinho);
+    background: var(--vinho);
+    color: #fff;
+  }
+
+  input:focus-visible + span {
+    outline: 3px solid var(--salmao);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--tinta);
+  }
+}
+
+.odd {
+  white-space: nowrap;
+}
+
+.explicacao {
+  margin-top: 8px;
+}
+
+.valor {
+  display: grid;
+  grid-template-columns: 1fr 96px;
+  align-items: end;
+  gap: 12px;
 }
 
 dl {
   display: grid;
-  gap: 4px;
+  gap: 6px;
   margin: 0;
 
   div {
@@ -59,21 +106,42 @@ dd {
 }
 
 .premio {
+  font-family: var(--titulo);
+  font-size: 1.5rem;
+  font-weight: 600;
   text-align: right;
-  font-size: 1.125rem;
-  font-weight: 700;
+
+  span {
+    display: block;
+    white-space: nowrap;
+  }
+}
+
+.opcoes {
+  margin-top: -12px;
+
+  button {
+    flex: 1;
+    padding: 0;
+  }
+}
+
+.fecho {
+  display: grid;
+  gap: 16px;
+  margin: 0 -24px -24px;
+  padding: 20px 24px 24px;
+  background: var(--vinho);
+  color: #fff;
+}
+
+@media (max-width: 760px) {
+  .fecho {
+    margin: 0 -16px -20px;
+    padding: 20px 16px;
+  }
 }
 
 .suave {
   font-size: 0.875rem;
-}
-
-.confirmacao {
-  color: var(--acao);
-  font-weight: 600;
-}
-
-.premio span {
-  display: block;
-  white-space: nowrap;
 }

@@ -11,7 +11,7 @@
           </p>
         </div>
         @if (corrida.estado === 'AGENDADA' && sessao.usuario()) {
-          <button type="button" class="botao" [disabled]="largando()" (click)="largar()">
+          <button type="button" class="botao botao-secundario" [disabled]="largando()" (click)="largar()">
             Dar a largada
           </button>
         }
@@ -33,6 +33,26 @@
               </p>
             }
           </div>
+          @if (exemplo(); as cavalo) {
+            <details>
+              <summary>O que é a odd?</summary>
+              <p>
+                É quanto o cavalo paga. {{ cavalo.nome }} está {{ cavalo.odd }}: uma aposta de R$ 10,00 na
+                vitória dele volta como {{ cavalo.retornos.WIN * 10 | currency: 'BRL' }}. Quanto menor a
+                chance, mais paga.
+              </p>
+            </details>
+          }
+          @if (dados.banca && corrida.estado === 'AGENDADA') {
+            <div class="opcoes" role="group" aria-label="Ordenar cavalos">
+              <button type="button" [attr.aria-pressed]="!porOdd()" (click)="porOdd.set(false)">
+                Por número
+              </button>
+              <button type="button" [attr.aria-pressed]="porOdd()" (click)="porOdd.set(true)">
+                Favoritos primeiro
+              </button>
+            </div>
+          }
           <div class="tabela">
             <table>
               <thead>
@@ -41,31 +61,23 @@
                     <th scope="col">Chegada</th>
                   }
                   <th scope="col">Nº</th>
-                  <th scope="col">Odd</th>
                   <th scope="col">Cavalo</th>
                   <th scope="col">Jockey</th>
                   <th scope="col" class="numero">Vitórias</th>
                   <th scope="col" class="numero">Posição média</th>
+                  <th scope="col" class="numero">Odd</th>
+                  <th scope="col" class="numero">R$ 10 viram</th>
                 </tr>
               </thead>
               <tbody>
                 @for (linha of linhas(); track linha.numero) {
                   <tr [class.escolhido]="corrida.estado === 'AGENDADA' && escolhido() === linha.numero">
                     @if (corrida.estado === 'FINALIZADA') {
-                      <td>
-                        <strong>{{ linha.posicaoFinal }}º</strong>
-                      </td>
+                      <td class="chegada">{{ linha.posicaoFinal }}º</td>
                     }
-                    <td><app-manta [numero]="linha.numero" /></td>
-                    <td class="odd">{{ linha.odd ?? '…' }}</td>
-                    <td>
-                      @if (corrida.estado === 'AGENDADA') {
-                        <button type="button" class="escolher" (click)="escolhido.set(linha.numero)">
-                          {{ linha.cavalo.nome }}
-                        </button>
-                      } @else {
-                        <strong>{{ linha.cavalo.nome }}</strong>
-                      }
+                    <td class="peca"><app-manta [numero]="linha.numero" /></td>
+                    <td class="cavalo">
+                      <strong>{{ linha.cavalo.nome }}</strong>
                       @if (linha.favorito) {
                         <span class="marca favorito">Favorito</span>
                       }
@@ -76,14 +88,44 @@
                         {{ linha.cavalo.sexo === 'FEMEA' ? 'Fêmea' : 'Macho' }}, {{ linha.cavalo.idade }} anos
                       </span>
                     </td>
-                    <td>
+                    <td class="jockey" data-rotulo="Jockey">
                       {{ linha.jockey.nome }}
                       <span class="detalhe">
-                        {{ linha.jockey.vitorias }} vitórias em {{ linha.jockey.corridas }}
+                        {{ linha.jockey.vitorias }}
+                        {{ linha.jockey.vitorias === 1 ? 'vitória' : 'vitórias' }} em
+                        {{ linha.jockey.corridas }}
                       </span>
                     </td>
-                    <td class="numero">{{ linha.cavalo.vitorias }} em {{ linha.cavalo.corridas }}</td>
-                    <td class="numero">{{ linha.cavalo.mediaPosicoes | number: '1.1-1' }}</td>
+                    <td class="numero historico" data-rotulo="Vitórias">
+                      {{ linha.cavalo.vitorias }} em {{ linha.cavalo.corridas }}
+                    </td>
+                    <td class="numero historico" data-rotulo="Posição média">
+                      {{ linha.cavalo.mediaPosicoes | number: '1.1-1' }}
+                    </td>
+                    <td class="numero odd" [class.mudou]="linha.oddAnterior">
+                      @if (corrida.estado === 'AGENDADA' && linha.odd) {
+                        <button
+                          type="button"
+                          class="escolher"
+                          [attr.aria-pressed]="escolhido() === linha.numero"
+                          [attr.aria-label]="'Escolher ' + linha.cavalo.nome + ', odd ' + linha.odd"
+                          (click)="escolhido.set(linha.numero)"
+                        >
+                          {{ linha.odd }}
+                        </button>
+                      } @else {
+                        {{ linha.odd ?? '…' }}
+                      }
+                      @if (linha.oddAnterior) {
+                        <span class="detalhe">era {{ linha.oddAnterior }}</span>
+                      }
+                    </td>
+                    <td class="numero retorno">
+                      {{ (linha.retorno | currency: 'BRL') ?? '…' }}
+                      @if (linha.chance) {
+                        <span class="detalhe">chance de {{ linha.chance | percent }}</span>
+                      }
+                    </td>
                   </tr>
                 }
               </tbody>
@@ -103,7 +145,11 @@
           } @else if (dados.banca) {
             <p class="nota">Tabela de odds: {{ dados.banca.tabela.nome }}</p>
           }
-          <p class="suave nota">Corridas, vitórias e posições são dados fictícios.</p>
+          @if (corrida.estado === 'AGENDADA' && escolhido() && sessao.usuario()) {
+            <button type="button" class="botao atalho" (click)="irParaAposta()">
+              Apostar em {{ exemplo()?.nome }}
+            </button>
+          }
         </section>
 
         @if (corrida.estado === 'AGENDADA') {
@@ -116,7 +162,13 @@
               >
             </aside>
           } @else if (dados.banca; as banca) {
-            <app-painel-aposta [banca]="banca" [(cavalo)]="escolhido" (apostou)="atualizar()" />
+            <app-painel-aposta
+              id="aposta"
+              class="aposta"
+              [banca]="banca"
+              [(cavalo)]="escolhido"
+              (apostou)="atualizar()"
+            />
           } @else {
             <p class="painel" role="status">Abrindo a banca…</p>
           }

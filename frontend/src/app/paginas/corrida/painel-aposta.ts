@@ -4,6 +4,7 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { catchError, finalize, of, startWith, switchMap, timer } from 'rxjs';
 
+import { Manta } from '../../componentes/manta';
 import { ApostasService } from '../../nucleo/apostas.service';
 import { CarteiraService } from '../../nucleo/carteira.service';
 import { mensagemDeErro } from '../../nucleo/erros';
@@ -11,10 +12,11 @@ import { Banca, Moeda, TipoAposta } from '../../nucleo/modelos';
 import { MOEDAS, TIPOS_APOSTA } from '../../nucleo/rotulos';
 
 const ESPERA_ESTIMATIVA_MS = 250;
+const VALORES_RAPIDOS = [10, 20, 50, 100];
 
 @Component({
   selector: 'app-painel-aposta',
-  imports: [CurrencyPipe, FormsModule],
+  imports: [CurrencyPipe, FormsModule, Manta],
   templateUrl: './painel-aposta.html',
   styleUrl: './painel-aposta.scss',
 })
@@ -29,6 +31,7 @@ export class PainelAposta {
 
   protected readonly tipos = TIPOS_APOSTA;
   protected readonly moedas = MOEDAS;
+  protected readonly valoresRapidos = VALORES_RAPIDOS;
   protected readonly tipo = signal<TipoAposta>('WIN');
   protected readonly valor = signal<number | null>(10);
   protected readonly moeda = signal<Moeda>('BRL');

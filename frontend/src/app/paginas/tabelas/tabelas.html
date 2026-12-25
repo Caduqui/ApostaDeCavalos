@@ -1,75 +1,152 @@
 <div class="pagina">
   <div class="cabecalho">
     <div>
-      <h1>Tabelas de odds</h1>
+      <h1>Odds</h1>
       <p class="suave">
-        Cada linha diz quanto paga uma aposta de 2,00. Escolha a tabela na página da corrida.
+        A odd diz quanto um cavalo paga. Em 5-1, cada R$ 1 apostado dá R$ 5 de lucro. As corridas usam só as
+        odds da tabela escolhida.
       </p>
     </div>
-    <button type="button" class="botao" (click)="criar()">Criar tabela</button>
+    @if (!editando()) {
+      <button type="button" class="botao botao-secundario" (click)="criar()">Criar tabela</button>
+    }
   </div>
 
-  <div class="colunas">
-    <ul aria-label="Tabelas">
+  @if (tabelas().length > 1 && !editando()) {
+    <div class="opcoes" role="group" aria-label="Tabelas">
       @for (tabela of tabelas(); track tabela.id) {
-        <li>
-          <button
-            type="button"
-            [attr.aria-current]="editando() === tabela.id ? 'true' : null"
-            (click)="editar(tabela)"
-          >
-            {{ tabela.nome }}
-          </button>
-        </li>
+        <button type="button" [attr.aria-pressed]="aberta()?.id === tabela.id" (click)="abrir(tabela)">
+          {{ tabela.nome }}
+        </button>
       }
-    </ul>
+    </div>
+  }
 
+  @if (confirmacao()) {
+    <p class="confirmacao" role="status">{{ confirmacao() }}</p>
+  }
+
+  @if (editando()) {
     <form class="painel" [formGroup]="formulario" (ngSubmit)="salvar()" novalidate>
-      <h2>{{ editando() === null ? 'Nova tabela' : 'Editar tabela' }}</h2>
-      <label class="campo">
-        Nome
+      <h2>{{ aberta() ? 'Editar tabela' : 'Nova tabela' }}</h2>
+      <label class="campo nome">
+        Nome da tabela
         <input formControlName="nome" maxlength="80" />
       </label>
-      <div class="linhas" formArrayName="linhas">
-        @for (linha of linhas.controls; track linha; let i = $index) {
-          <fieldset [formGroupName]="i" [class.invalida]="linha.invalid && linha.touched">
-            <legend>Linha {{ i + 1 }}</legend>
-            <input type="number" min="1" formControlName="numerador" [attr.aria-label]="'Odd, lucro'" />
-            <span aria-hidden="true">-</span>
-            <input type="number" min="1" formControlName="denominador" [attr.aria-label]="'Odd, aposta'" />
-            <span>paga</span>
-            <input
-              type="number"
-              min="2.01"
-              step="0.01"
-              class="premio"
-              formControlName="premio"
-              aria-label="Prêmio"
-            />
-            <button
-              type="button"
-              class="remover"
-              [disabled]="linhas.length === 1"
-              [attr.aria-label]="'Remover linha ' + (i + 1)"
-              (click)="linhas.removeAt(i)"
-            >
-              ×
-            </button>
-          </fieldset>
-        }
-      </div>
-      @if (erro()) {
-        <p class="erro" role="alert">{{ erro() }}</p>
-      }
-      @if (confirmacao()) {
-        <p class="confirmacao" role="status">{{ confirmacao() }}</p>
-      }
+      <p class="suave">Ao mudar a odd, o prêmio é recalculado. Você pode ajustá-lo depois.</p>
+      <table formArrayName="linhas">
+        <thead>
+          <tr>
+            <th scope="col">Lucro</th>
+            <th scope="col">Aposta</th>
+            <th scope="col">R$ 2 viram</th>
+            <th scope="col" class="numero">R$ 10 viram</th>
+            <th scope="col"><span class="oculto">Remover</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (linha of linhas.controls; track linha; let i = $index) {
+            <tr [formGroupName]="i" [class.invalida]="linha.invalid && linha.touched">
+              <td>
+                <input
+                  type="number"
+                  min="1"
+                  formControlName="numerador"
+                  [attr.aria-label]="'Lucro, linha ' + (i + 1)"
+                  (input)="recalcular(linha)"
+                />
+              </td>
+              <td>
+                <input
+                  type="number"
+                  min="1"
+                  formControlName="denominador"
+                  [attr.aria-label]="'Aposta, linha ' + (i + 1)"
+                  (input)="recalcular(linha)"
+                />
+              </td>
+              <td>
+                <input
+                  type="number"
+                  min="2.01"
+                  step="0.01"
+                  formControlName="premio"
+                  [attr.aria-label]="'R$ 2 viram, linha ' + (i + 1)"
+                />
+              </td>
+              <td class="numero">{{ linha.value.premio! * 5 | currency: 'BRL' }}</td>
+              <td>
+                <button
+                  type="button"
+                  class="remover"
+                  [disabled]="linhas.length === 1"
+                  [attr.aria-label]="'Remover linha ' + (i + 1)"
+                  (click)="linhas.removeAt(i)"
+                >
+                  <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                    <path d="M3 3l10 10M13 3L3 13" />
+                  </svg>
+                </button>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+      <button type="button" class="botao botao-secundario adicionar" (click)="adicionarLinha()">
+        Adicionar odd
+      </button>
       <div class="acoes">
+        @if (erro()) {
+          <p class="erro" role="alert">{{ erro() }}</p>
+        }
         <button class="botao" [disabled]="enviando()">Salvar tabela</button>
-        <button type="button" class="botao botao-secundario" (click)="adicionarLinha()">
-          Adicionar linha
-        </button>
+        <button type="button" class="botao botao-secundario" (click)="cancelar()">Cancelar</button>
       </div>
     </form>
-  </div>
+  } @else if (aberta(); as tabela) {
+    <section class="painel" aria-labelledby="titulo-tabela">
+      <div class="cabecalho">
+        <div>
+          <h2 id="titulo-tabela">Tabela {{ tabela.nome }}</h2>
+          <p class="suave">
+            {{ tabela.linhas.length }} odds, do cavalo mais provável ao menos provável.
+            {{ tabela.padrao ? 'Usada em toda corrida nova.' : 'Para usar, escolha-a na página da corrida.' }}
+          </p>
+        </div>
+        <button type="button" class="botao" (click)="editar(tabela)">Editar tabela</button>
+      </div>
+      <div class="grupos">
+        @for (grupo of grupos(); track grupo.titulo) {
+          <table>
+            <caption>
+              <strong>{{ grupo.titulo }}</strong>
+              {{
+                grupo.explicacao
+              }}
+            </caption>
+            <thead>
+              <tr>
+                <th scope="col">Odd</th>
+                <th scope="col" class="numero">Chance</th>
+                <th scope="col" class="numero">R$ 10 viram</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (linha of grupo.linhas; track linha.odd) {
+                <tr>
+                  <th scope="row">{{ linha.odd }}</th>
+                  <td class="numero">{{ linha.chance | percent }}</td>
+                  <td class="numero retorno">{{ linha.retorno | currency: 'BRL' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    </section>
+  } @else if (erro()) {
+    <p class="painel erro" role="alert">{{ erro() }}</p>
+  } @else {
+    <p class="suave" role="status">Carregando odds…</p>
+  }
 </div>

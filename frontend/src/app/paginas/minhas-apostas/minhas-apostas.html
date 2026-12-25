@@ -2,7 +2,7 @@
   <h1>Minhas apostas</h1>
   @if (apostas(); as lista) {
     @if (lista.length) {
-      <div class="painel tabela">
+      <div class="painel tabela empilhada">
         <table>
           <thead>
             <tr>
@@ -18,21 +18,25 @@
           <tbody>
             @for (aposta of lista; track aposta.id) {
               <tr>
-                <td>
+                <td data-rotulo="Situação">
                   <span class="estado" [class]="aposta.estado">{{ rotulosEstado[aposta.estado] }}</span>
                 </td>
-                <td>
+                <td data-rotulo="Corrida">
                   <a [routerLink]="['/corridas', aposta.corridaId]">{{ aposta.corrida }}</a>
                 </td>
-                <td>{{ rotulos[aposta.tipo] }}{{ aposta.box ? ' Box' : '' }}</td>
-                <td>
-                  @for (cavalo of aposta.cavalos; track cavalo.numero) {
-                    {{ cavalo.numero }}. {{ cavalo.nome }}{{ $last ? '' : ', ' }}
-                  }
+                <td data-rotulo="Aposta">{{ rotulos[aposta.tipo] }}{{ aposta.box ? ' Box' : '' }}</td>
+                <td data-rotulo="Cavalos" class="cavalos">
+                  <div>
+                    @for (cavalo of aposta.cavalos; track cavalo.numero) {
+                      <span class="cavalo"><app-manta [numero]="cavalo.numero" /> {{ cavalo.nome }}</span>
+                    }
+                  </div>
                 </td>
-                <td class="numero">{{ aposta.custo | currency: 'BRL' }}</td>
-                <td class="numero">{{ aposta.premio ? (aposta.premio | currency: 'BRL') : '–' }}</td>
-                <td>{{ aposta.criadaEm | date: 'dd/MM/yy HH:mm' }}</td>
+                <td data-rotulo="Pago" class="numero">{{ aposta.custo | currency: 'BRL' }}</td>
+                <td data-rotulo="Prêmio" class="numero">
+                  {{ aposta.premio ? (aposta.premio | currency: 'BRL') : '–' }}
+                </td>
+                <td data-rotulo="Data">{{ aposta.criadaEm | date: 'dd/MM/yy HH:mm' }}</td>
               </tr>
             }
           </tbody>
@@ -40,7 +44,7 @@
       </div>
     } @else {
       <div class="painel vazio">
-        <p>Você ainda não apostou.</p>
+        <p>Você ainda não apostou. Escolha uma corrida e aposte.</p>
         <a class="botao" routerLink="/corridas">Ver corridas</a>
       </div>
     }

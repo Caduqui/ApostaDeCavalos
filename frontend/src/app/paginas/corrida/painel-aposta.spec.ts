@@ -54,8 +54,13 @@ describe('PainelAposta', () => {
     await tela.whenStable();
   }
 
+  async function escolherTipo(indice: number): Promise<void> {
+    tela.nativeElement.querySelectorAll('input[name=tipo]')[indice].click();
+    await tela.whenStable();
+  }
+
   async function enviar(): Promise<void> {
-    tela.nativeElement.querySelector('button').click();
+    tela.nativeElement.querySelector('.fecho button').click();
     await tela.whenStable();
   }
 
@@ -68,7 +73,7 @@ describe('PainelAposta', () => {
 
   it('estima o retorno na moeda escolhida e envia a aposta', async () => {
     await escolher('cavalo0', 2);
-    await escolher('tipo', 1);
+    await escolherTipo(1);
     await escolher('moeda', 1);
 
     expect(tela.nativeElement.querySelector('.premio').textContent).toContain('175,00');
@@ -85,7 +90,7 @@ describe('PainelAposta', () => {
   });
 
   it('envia a exótica na ordem escolhida e recusa cavalo repetido', async () => {
-    await escolher('tipo', 3);
+    await escolherTipo(3);
     await escolher('cavalo0', 2);
     await escolher('cavalo1', 2);
     await enviar();
@@ -99,10 +104,10 @@ describe('PainelAposta', () => {
   });
 
   it('mostra o custo total e a faixa de retorno do Box', async () => {
-    await escolher('tipo', 3);
+    await escolherTipo(3);
     tela.nativeElement.querySelector('[name=box]').click();
     await tela.whenStable();
-    for (const caixa of tela.nativeElement.querySelectorAll('fieldset input')) {
+    for (const caixa of tela.nativeElement.querySelectorAll('.combinacao input')) {
       caixa.click();
     }
     await tela.whenStable();

@@ -1,0 +1,29 @@
+<section aria-labelledby="titulo-destaque">
+  <div class="texto">
+    <span class="estado" [class]="corrida().estado">{{ selo() }}</span>
+    <h2 id="titulo-destaque">{{ corrida().nome }}</h2>
+    <p>
+      Largada em {{ corrida().largadaPrevista | date: "dd/MM 'às' HH:mm" }}. {{ corrida().local }},
+      {{ corrida().distancia }} m, {{ corrida().quantidadeCavalos }} cavalos.
+    </p>
+    @if (aoVivo()) {
+      <a class="botao botao-claro" [routerLink]="['/corridas', corrida().id, 'ao-vivo']">Assistir ao vivo</a>
+    } @else {
+      <a class="botao botao-claro" [routerLink]="['/corridas', corrida().id]">Ver cavalos e apostar</a>
+    }
+  </div>
+  @if (favoritos().length) {
+    <div class="favoritos">
+      <h3>Favoritos</h3>
+      <ol>
+        @for (cavalo of favoritos(); track cavalo.numero) {
+          <li>
+            <app-manta [numero]="cavalo.numero" />
+            <span>{{ cavalo.nome }}</span>
+            <strong>{{ cavalo.odd }}</strong>
+          </li>
+        }
+      </ol>
+    </div>
+  }
+</section>

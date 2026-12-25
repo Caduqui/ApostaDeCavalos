@@ -9,8 +9,11 @@ import { mensagemDeErro } from '../../nucleo/erros';
 import { Corrida, EstadoCorrida } from '../../nucleo/modelos';
 import { ROTULO_ESTADO } from '../../nucleo/rotulos';
 import { SessaoService } from '../../nucleo/sessao.service';
+import { tempoAteLargada } from '../../nucleo/tempo';
+import { Destaque } from './destaque';
 
 const INTERVALO_ATUALIZACAO_MS = 5000;
+const ORDEM_ESTADO: EstadoCorrida[] = ['EM_ANDAMENTO', 'AGENDADA', 'FINALIZADA'];
 
 interface Resultado {
   corridas: Corrida[];
@@ -19,7 +22,7 @@ interface Resultado {
 
 @Component({
   selector: 'app-corridas',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, Destaque, RouterLink],
   templateUrl: './corridas.html',
   styleUrl: './corridas.scss',
 })
@@ -28,6 +31,7 @@ export class Corridas {
 
   protected readonly sessao = inject(SessaoService);
   protected readonly rotulos = ROTULO_ESTADO;
+  protected readonly faltam = tempoAteLargada;
   protected readonly opcoes: { valor: EstadoCorrida | null; rotulo: string }[] = [
     { valor: null, rotulo: 'Todas' },
     { valor: 'AGENDADA', rotulo: 'Agendadas' },
@@ -50,6 +54,14 @@ export class Corridas {
     ),
   );
 
+  private readonly ordenadas = computed(() => [...(this.resultado()?.corridas ?? [])].sort(compararCorridas));
+
+  protected readonly destaque = computed(() => {
+    const primeira = this.ordenadas()[0];
+    return primeira && primeira.estado !== 'FINALIZADA' ? primeira : null;
+  });
+  protected readonly demais = computed(() => this.ordenadas().slice(this.destaque() ? 1 : 0));
+
   protected limpar(): void {
     this.estado.set(null);
     this.soMinhas.set(false);
@@ -61,4 +73,10 @@ export class Corridas {
       catchError((erro) => of({ corridas: [], erro: mensagemDeErro(erro) })),
     );
   }
+}
+
+function compararCorridas(a: Corrida, b: Corrida): number {
+  const porEstado = ORDEM_ESTADO.indexOf(a.estado) - ORDEM_ESTADO.indexOf(b.estado);
+  const porLargada = Date.parse(a.largadaPrevista) - Date.parse(b.largadaPrevista);
+  return porEstado || (a.estado === 'FINALIZADA' ? -porLargada : porLargada);
 }

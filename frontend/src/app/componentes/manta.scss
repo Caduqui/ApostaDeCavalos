@@ -1,59 +1,19 @@
-span {
-  display: inline-grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid rgb(0 0 0 / 25%);
-  border-radius: 4px;
-  font-weight: 800;
+:host {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  vertical-align: middle;
+}
 
-  &[data-numero='1'] {
-    background: #d0142c;
-    color: #fff;
-  }
+app-icone-cavalo {
+  width: 48px;
+}
 
-  &[data-numero='2'] {
-    background: #ffffff;
-    color: #16211b;
-  }
-
-  &[data-numero='3'] {
-    background: #1f4fa3;
-    color: #fff;
-  }
-
-  &[data-numero='4'] {
-    background: #f2c230;
-    color: #16211b;
-  }
-
-  &[data-numero='5'] {
-    background: #17693f;
-    color: #fff;
-  }
-
-  &[data-numero='6'] {
-    background: #1c1c1c;
-    color: #f2c230;
-  }
-
-  &[data-numero='7'] {
-    background: #e8731a;
-    color: #16211b;
-  }
-
-  &[data-numero='8'] {
-    background: #f49ac1;
-    color: #16211b;
-  }
-
-  &[data-numero='9'] {
-    background: #3cc6c0;
-    color: #16211b;
-  }
-
-  &[data-numero='10'] {
-    background: #5b2a86;
-    color: #fff;
-  }
+strong {
+  min-width: 1.4em;
+  font-family: var(--titulo);
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-align: right;
 }

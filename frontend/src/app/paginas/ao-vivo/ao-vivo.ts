@@ -4,6 +4,7 @@ import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, filter, finalize, of, retry, switchMap, take, timer } from 'rxjs';
 
+import { IconeCavalo } from '../../componentes/icone-cavalo';
 import { Manta } from '../../componentes/manta';
 import { ApostasService } from '../../nucleo/apostas.service';
 import { CorridasService } from '../../nucleo/corridas.service';
@@ -18,7 +19,7 @@ const TENTATIVAS_PAGAMENTO = 30;
 
 @Component({
   selector: 'app-ao-vivo',
-  imports: [CurrencyPipe, Manta, RouterLink],
+  imports: [CurrencyPipe, IconeCavalo, Manta, RouterLink],
   templateUrl: './ao-vivo.html',
   styleUrl: './ao-vivo.scss',
 })
