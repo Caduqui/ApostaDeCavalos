@@ -1,0 +1,54 @@
+<div class="pagina">
+  <h1>Minhas apostas</h1>
+  @if (apostas(); as lista) {
+    @if (lista.length) {
+      <div class="painel tabela">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Situação</th>
+              <th scope="col">Corrida</th>
+              <th scope="col">Aposta</th>
+              <th scope="col">Cavalos</th>
+              <th scope="col" class="numero">Pago</th>
+              <th scope="col" class="numero">Prêmio</th>
+              <th scope="col">Data</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (aposta of lista; track aposta.id) {
+              <tr>
+                <td>
+                  <span class="estado" [class]="aposta.estado">{{ rotulosEstado[aposta.estado] }}</span>
+                </td>
+                <td>
+                  <a [routerLink]="['/corridas', aposta.corridaId]">{{ aposta.corrida }}</a>
+                </td>
+                <td>{{ rotulos[aposta.tipo] }}{{ aposta.box ? ' Box' : '' }}</td>
+                <td>
+                  @for (cavalo of aposta.cavalos; track cavalo.numero) {
+                    {{ cavalo.numero }}. {{ cavalo.nome }}{{ $last ? '' : ', ' }}
+                  }
+                </td>
+                <td class="numero">{{ aposta.custo | currency: 'BRL' }}</td>
+                <td class="numero">{{ aposta.premio ? (aposta.premio | currency: 'BRL') : '–' }}</td>
+                <td>{{ aposta.criadaEm | date: 'dd/MM/yy HH:mm' }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="painel vazio">
+        <p>Você ainda não apostou.</p>
+        <a class="botao" routerLink="/corridas">Ver corridas</a>
+      </div>
+    }
+  } @else if (apostas() === null) {
+    <p class="painel erro" role="alert">
+      Não foi possível carregar suas apostas. Tentaremos de novo em instantes.
+    </p>
+  } @else {
+    <p class="suave" role="status">Carregando apostas…</p>
+  }
+</div>

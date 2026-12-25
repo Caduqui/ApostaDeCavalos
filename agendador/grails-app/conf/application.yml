@@ -1,0 +1,61 @@
+grails:
+  codegen:
+    defaultPackage: berranteiro.agendador
+  profile: rest-api
+server:
+  port: 8093
+spring:
+  kafka:
+    bootstrap-servers: '${KAFKA_SERVIDORES:localhost:9094}'
+    consumer:
+      group-id: agendador
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+    listener:
+      ack-mode: record
+    producer:
+      acks: all
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      properties:
+        max.block.ms: 5000
+dataSource:
+  pooled: true
+  driverClassName: org.postgresql.Driver
+  dialect: org.hibernate.dialect.PostgreSQL10Dialect
+  dbCreate: none
+  url: '${BANCO_URL:jdbc:postgresql://localhost:5434/agendador}'
+  username: '${BANCO_USUARIO:}'
+  password: '${BANCO_SENHA:}'
+hibernate:
+  cache:
+    queries: false
+    use_second_level_cache: false
+    use_query_cache: false
+environments:
+  development:
+    spring:
+      config:
+        import: optional:file:../.env[.properties]
+      flyway:
+        url: '${BANCO_URL:jdbc:postgresql://localhost:5434/agendador}'
+        user: '${BANCO_USUARIO:}'
+        password: '${BANCO_SENHA:}'
+  production:
+    spring:
+      flyway:
+        url: '${BANCO_URL:jdbc:postgresql://localhost:5434/agendador}'
+        user: '${BANCO_USUARIO:}'
+        password: '${BANCO_SENHA:}'
+  test:
+    spring:
+      flyway:
+        enabled: false
+    dataSource:
+      driverClassName: org.h2.Driver
+      dialect: org.hibernate.dialect.H2Dialect
+      dbCreate: create-drop
+      url: jdbc:h2:mem:agendador;DB_CLOSE_ON_EXIT=FALSE
+      username: sa
+      password: ''

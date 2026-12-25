@@ -1,0 +1,75 @@
+<div class="pagina">
+  <div class="cabecalho">
+    <div>
+      <h1>Tabelas de odds</h1>
+      <p class="suave">
+        Cada linha diz quanto paga uma aposta de 2,00. Escolha a tabela na página da corrida.
+      </p>
+    </div>
+    <button type="button" class="botao" (click)="criar()">Criar tabela</button>
+  </div>
+
+  <div class="colunas">
+    <ul aria-label="Tabelas">
+      @for (tabela of tabelas(); track tabela.id) {
+        <li>
+          <button
+            type="button"
+            [attr.aria-current]="editando() === tabela.id ? 'true' : null"
+            (click)="editar(tabela)"
+          >
+            {{ tabela.nome }}
+          </button>
+        </li>
+      }
+    </ul>
+
+    <form class="painel" [formGroup]="formulario" (ngSubmit)="salvar()" novalidate>
+      <h2>{{ editando() === null ? 'Nova tabela' : 'Editar tabela' }}</h2>
+      <label class="campo">
+        Nome
+        <input formControlName="nome" maxlength="80" />
+      </label>
+      <div class="linhas" formArrayName="linhas">
+        @for (linha of linhas.controls; track linha; let i = $index) {
+          <fieldset [formGroupName]="i" [class.invalida]="linha.invalid && linha.touched">
+            <legend>Linha {{ i + 1 }}</legend>
+            <input type="number" min="1" formControlName="numerador" [attr.aria-label]="'Odd, lucro'" />
+            <span aria-hidden="true">-</span>
+            <input type="number" min="1" formControlName="denominador" [attr.aria-label]="'Odd, aposta'" />
+            <span>paga</span>
+            <input
+              type="number"
+              min="2.01"
+              step="0.01"
+              class="premio"
+              formControlName="premio"
+              aria-label="Prêmio"
+            />
+            <button
+              type="button"
+              class="remover"
+              [disabled]="linhas.length === 1"
+              [attr.aria-label]="'Remover linha ' + (i + 1)"
+              (click)="linhas.removeAt(i)"
+            >
+              ×
+            </button>
+          </fieldset>
+        }
+      </div>
+      @if (erro()) {
+        <p class="erro" role="alert">{{ erro() }}</p>
+      }
+      @if (confirmacao()) {
+        <p class="confirmacao" role="status">{{ confirmacao() }}</p>
+      }
+      <div class="acoes">
+        <button class="botao" [disabled]="enviando()">Salvar tabela</button>
+        <button type="button" class="botao botao-secundario" (click)="adicionarLinha()">
+          Adicionar linha
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,108 @@
+<form class="painel" (ngSubmit)="enviar()" novalidate>
+  <h2>Apostar</h2>
+  <label class="campo">
+    Tipo de aposta
+    <select name="tipo" [(ngModel)]="tipo">
+      @for (item of tipos; track item.valor) {
+        <option [ngValue]="item.valor">{{ item.rotulo }}</option>
+      }
+    </select>
+    <small>{{ opcao().explicacao }}</small>
+  </label>
+  @if (opcao().exotica) {
+    <label class="opcao">
+      <input type="checkbox" name="box" [(ngModel)]="querBox" />
+      Box: cobre todas as combinações
+    </label>
+  }
+  @if (box()) {
+    <fieldset>
+      <legend>Cavalos (pelo menos {{ opcao().campos.length }})</legend>
+      @for (item of banca().cavalos; track item.numero) {
+        <label class="opcao">
+          <input
+            type="checkbox"
+            [checked]="marcados().includes(item.numero)"
+            (change)="alternar(item.numero)"
+          />
+          {{ item.numero }}. {{ item.nome }} ({{ item.odd }})
+        </label>
+      }
+    </fieldset>
+  } @else {
+    @for (campo of opcao().campos; track campo; let i = $index) {
+      <label class="campo">
+        {{ campo }}
+        <select
+          [name]="'cavalo' + i"
+          [attr.name]="'cavalo' + i"
+          [ngModel]="i === 0 ? cavalo() : outros()[i - 1]"
+          (ngModelChange)="i === 0 ? cavalo.set($event) : escolherOutro(i - 1, $event)"
+        >
+          <option [ngValue]="null" disabled>Escolha um cavalo</option>
+          @for (item of banca().cavalos; track item.numero) {
+            <option [ngValue]="item.numero">{{ item.numero }}. {{ item.nome }} ({{ item.odd }})</option>
+          }
+        </select>
+      </label>
+    }
+  }
+  <div class="valor">
+    <label class="campo">
+      {{ box() ? 'Valor por combinação' : 'Valor' }}
+      <input
+        type="number"
+        name="valor"
+        inputmode="decimal"
+        min="0.01"
+        max="100000"
+        step="0.01"
+        [(ngModel)]="valor"
+      />
+    </label>
+    <label class="campo">
+      Moeda
+      <select name="moeda" [(ngModel)]="moeda">
+        @for (item of moedas; track item.valor) {
+          <option [ngValue]="item.valor">{{ item.valor }}</option>
+        }
+      </select>
+    </label>
+  </div>
+  <dl>
+    @if (moeda() !== 'BRL') {
+      <div>
+        <dt>Em reais</dt>
+        <dd>{{ (valorEmReais() | currency: 'BRL') ?? 'Cotação indisponível' }}</dd>
+      </div>
+    }
+    @if (box()) {
+      <div>
+        <dt>Combinações</dt>
+        <dd>{{ estimativa()?.combinacoes ?? '–' }}</dd>
+      </div>
+      <div>
+        <dt>Custo total</dt>
+        <dd class="custo">{{ (custo() | currency: 'BRL') ?? '–' }}</dd>
+      </div>
+    }
+    <div>
+      <dt>Retorno estimado</dt>
+      <dd class="premio">
+        @for (retorno of retornos(); track $index) {
+          <span>{{ retorno | currency: 'BRL' }}{{ $last ? '' : ' a ' }}</span>
+        } @empty {
+          –
+        }
+      </dd>
+    </div>
+  </dl>
+  <p class="suave">A odd muda com as apostas. Vale a do momento da largada.</p>
+  @if (erro()) {
+    <p class="erro" role="alert">{{ erro() }}</p>
+  }
+  @if (confirmacao()) {
+    <p class="confirmacao" role="status">{{ confirmacao() }}</p>
+  }
+  <button class="botao" [disabled]="enviando()">Apostar</button>
+</form>

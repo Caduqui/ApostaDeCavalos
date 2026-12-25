@@ -1,0 +1,346 @@
+openapi: 3.0.3
+info:
+  title: Apostas
+  version: "1.0"
+paths:
+  /usuarios:
+    post:
+      summary: Cadastra um usuário
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nome, email, senha]
+              properties:
+                nome: { type: string, maxLength: 120 }
+                email: { type: string, format: email }
+                senha: { type: string, format: password, minLength: 8 }
+      responses:
+        "201":
+          description: Usuário criado e autenticado
+          content: { application/json: { schema: { $ref: "#/components/schemas/Sessao" } } }
+        "400": { description: Dados inválidos }
+        "409": { description: E-mail em uso }
+  /sessoes:
+    post:
+      summary: Entra na conta
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, senha]
+              properties:
+                email: { type: string, format: email }
+                senha: { type: string, format: password }
+      responses:
+        "200":
+          description: Usuário autenticado
+          content: { application/json: { schema: { $ref: "#/components/schemas/Sessao" } } }
+        "401": { description: E-mail ou senha incorretos }
+  /carteira:
+    get:
+      summary: Consulta o saldo
+      security: [{ token: [] }]
+      responses:
+        "200": { description: Saldo em BRL }
+  /carteira/extrato:
+    get:
+      summary: Lista os lançamentos
+      security: [{ token: [] }]
+      responses:
+        "200":
+          description: Lançamentos, do mais recente para o mais antigo
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Lancamento" } }
+  /carteira/depositos:
+    post:
+      summary: Deposita um valor fictício
+      security: [{ token: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [valor, moeda]
+              properties:
+                valor: { type: number, maximum: 100000 }
+                moeda: { $ref: "#/components/schemas/Moeda" }
+      responses:
+        "201":
+          description: Depósito lançado
+          content: { application/json: { schema: { $ref: "#/components/schemas/Lancamento" } } }
+        "400": { description: Dados inválidos }
+        "503": { description: Cotação indisponível }
+  /cotacoes:
+    get:
+      summary: Cotação atual do dólar e do euro
+      responses:
+        "200": { description: Cotações em BRL }
+  /conversoes:
+    get:
+      summary: Converte um valor entre moedas
+      parameters:
+        - { name: valor, in: query, required: true, schema: { type: number } }
+        - { name: de, in: query, required: true, schema: { $ref: "#/components/schemas/Moeda" } }
+        - { name: para, in: query, required: true, schema: { $ref: "#/components/schemas/Moeda" } }
+      responses:
+        "200": { description: Valor convertido }
+  /corridas/{corridaId}/odds:
+    get:
+      summary: Consulta a banca e as odds de uma corrida
+      parameters:
+        - { name: corridaId, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: Odds atuais, ou finais depois da largada
+          content: { application/json: { schema: { $ref: "#/components/schemas/Banca" } } }
+        "404": { description: Banca ainda não aberta }
+  /corridas/{corridaId}/apostas:
+    post:
+      summary: Aposta em uma corrida
+      security: [{ token: [] }]
+      parameters:
+        - { name: corridaId, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/NovaAposta" } } }
+      responses:
+        "201":
+          description: Aposta registrada
+          content: { application/json: { schema: { $ref: "#/components/schemas/Aposta" } } }
+        "400": { description: Dados inválidos }
+        "409": { description: Saldo insuficiente ou apostas encerradas }
+  /corridas/{corridaId}/estimativas:
+    get:
+      summary: Estima o retorno de uma aposta
+      security: [{ token: [] }]
+      parameters:
+        - { name: corridaId, in: path, required: true, schema: { type: integer } }
+        - { name: tipo, in: query, required: true, schema: { $ref: "#/components/schemas/TipoAposta" } }
+        - { name: selecao, in: query, required: true, description: Números separados por vírgula, schema: { type: string } }
+        - { name: box, in: query, schema: { type: boolean } }
+      responses:
+        "200":
+          description: Retorno por 1,00 apostado em cada combinação
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  combinacoes: { type: integer }
+                  retornoMinimo: { type: number }
+                  retornoMaximo: { type: number }
+        "400": { description: Seleção inválida }
+  /apostas:
+    get:
+      summary: Lista as apostas do usuário
+      security: [{ token: [] }]
+      responses:
+        "200":
+          description: Apostas, da mais recente para a mais antiga
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Aposta" } }
+  /apostas/corridas:
+    get:
+      summary: Lista os ids das corridas em que o usuário apostou
+      security: [{ token: [] }]
+      responses:
+        "200":
+          description: Ids das corridas
+          content: { application/json: { schema: { type: array, items: { type: integer } } } }
+  /notificacoes:
+    get:
+      summary: Lista as notificações do usuário
+      security: [{ token: [] }]
+      responses:
+        "200":
+          description: Notificações
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Notificacao" } }
+  /notificacoes/lidas:
+    post:
+      summary: Marca as notificações como lidas
+      security: [{ token: [] }]
+      responses:
+        "204": { description: Marcadas }
+  /corridas/{corridaId}/tabela:
+    put:
+      summary: Associa uma tabela de odds à corrida
+      security: [{ token: [] }]
+      parameters:
+        - { name: corridaId, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [tabelaId], properties: { tabelaId: { type: integer } } }
+      responses:
+        "200":
+          description: Banca com as novas odds
+          content: { application/json: { schema: { $ref: "#/components/schemas/Banca" } } }
+        "404": { description: Corrida ou tabela não encontrada }
+        "409": { description: A corrida já começou }
+  /tabelas:
+    get:
+      summary: Lista as tabelas de odds
+      security: [{ token: [] }]
+      responses:
+        "200":
+          description: Tabelas
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/Tabela" } }
+    post:
+      summary: Cria uma tabela de odds
+      security: [{ token: [] }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/NovaTabela" } } }
+      responses:
+        "201":
+          description: Tabela criada
+          content: { application/json: { schema: { $ref: "#/components/schemas/Tabela" } } }
+        "400": { description: Dados inválidos }
+        "409": { description: Nome em uso }
+  /tabelas/{id}:
+    put:
+      summary: Altera uma tabela de odds
+      security: [{ token: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/NovaTabela" } } }
+      responses:
+        "200":
+          description: Tabela alterada
+          content: { application/json: { schema: { $ref: "#/components/schemas/Tabela" } } }
+        "404": { description: Tabela não encontrada }
+components:
+  securitySchemes:
+    token: { type: http, scheme: bearer, bearerFormat: JWT }
+  schemas:
+    Sessao:
+      type: object
+      properties:
+        token: { type: string }
+        usuario:
+          type: object
+          properties:
+            id: { type: integer }
+            nome: { type: string }
+            email: { type: string }
+    Moeda:
+      type: string
+      enum: [BRL, USD, EUR]
+    Lancamento:
+      type: object
+      properties:
+        id: { type: integer }
+        tipo: { type: string, enum: [DEPOSITO, APOSTA, PREMIO, ESTORNO] }
+        descricao: { type: string }
+        valor: { type: number }
+        saldoApos: { type: number }
+        moeda: { $ref: "#/components/schemas/Moeda" }
+        valorOriginal: { type: number }
+        cotacao: { type: number }
+        criadoEm: { type: string, format: date-time }
+    Banca:
+      type: object
+      properties:
+        corridaId: { type: integer }
+        estado: { type: string, enum: [ABERTA, FECHADA, PAGA] }
+        total: { type: number }
+        tabela:
+          type: object
+          properties:
+            id: { type: integer }
+            nome: { type: string }
+        favorito: { type: integer }
+        azarao: { type: integer }
+        cavalos:
+          type: array
+          items:
+            type: object
+            properties:
+              numero: { type: integer }
+              nome: { type: string }
+              odd: { type: string, example: 5-1 }
+              premio: { type: number, description: "Prêmio para uma aposta de 2,00" }
+              retornos:
+                type: object
+                description: Retorno por 1,00 apostado
+                additionalProperties: { type: number }
+    TipoAposta:
+      type: string
+      enum: [WIN, PLACE, SHOW, EXACTA, QUINELLA, TRIFECTA, SUPERFECTA]
+    NovaAposta:
+      type: object
+      required: [tipo, selecao, valor, moeda]
+      properties:
+        tipo: { $ref: "#/components/schemas/TipoAposta" }
+        selecao: { type: array, items: { type: integer }, description: "Números dos cavalos, na ordem de chegada" }
+        box: { type: boolean, default: false, description: Só para apostas exóticas }
+        valor: { type: number }
+        moeda: { $ref: "#/components/schemas/Moeda" }
+    Aposta:
+      type: object
+      properties:
+        id: { type: integer }
+        corridaId: { type: integer }
+        corrida: { type: string }
+        tipo: { $ref: "#/components/schemas/TipoAposta" }
+        cavalos:
+          type: array
+          items:
+            type: object
+            properties:
+              numero: { type: integer }
+              nome: { type: string }
+        box: { type: boolean }
+        combinacoes: { type: integer }
+        valor: { type: number, description: Valor por combinação }
+        custo: { type: number }
+        estado: { type: string, enum: [PENDENTE, GANHA, PERDIDA, ESTORNADA] }
+        premio: { type: number }
+        criadaEm: { type: string, format: date-time }
+    Notificacao:
+      type: object
+      properties:
+        id: { type: integer }
+        corridaId: { type: integer }
+        mensagem: { type: string }
+        valor: { type: number }
+        lida: { type: boolean }
+        criadaEm: { type: string, format: date-time }
+    NovaTabela:
+      type: object
+      required: [nome, linhas]
+      properties:
+        nome: { type: string, maxLength: 80 }
+        linhas:
+          type: array
+          minItems: 1
+          maxItems: 60
+          items:
+            type: object
+            required: [numerador, denominador, premio]
+            properties:
+              numerador: { type: integer }
+              denominador: { type: integer }
+              premio: { type: number, description: "Prêmio para uma aposta de 2,00" }
+    Tabela:
+      allOf:
+        - $ref: "#/components/schemas/NovaTabela"
+        - type: object
+          properties:
+            id: { type: integer }
+            padrao: { type: boolean }

@@ -1,0 +1,118 @@
+<div class="pagina">
+  <div>
+    <h1>Carteira</h1>
+    <p class="saldo">{{ (carteira.saldo() | currency: 'BRL') ?? '…' }}</p>
+    @if (cotacoes()?.cotacoes; as valores) {
+      <p class="suave">
+        @if (valores.USD) {
+          Dólar a {{ valores.USD | currency: 'BRL' : 'symbol' : '1.4-4' }}
+        }
+        @if (valores.EUR) {
+          e euro a {{ valores.EUR | currency: 'BRL' : 'symbol' : '1.4-4' }}
+        }
+      </p>
+    }
+  </div>
+
+  <div class="formularios">
+    <form class="painel" (ngSubmit)="depositar()" novalidate>
+      <h2>Depositar</h2>
+      <div class="linha">
+        <label class="campo">
+          Valor
+          <input type="number" name="valor" inputmode="decimal" min="0.01" step="0.01" [(ngModel)]="valor" />
+        </label>
+        <label class="campo">
+          Moeda
+          <select name="moeda" [(ngModel)]="moeda">
+            @for (item of moedas; track item.valor) {
+              <option [ngValue]="item.valor">{{ item.rotulo }}</option>
+            }
+          </select>
+        </label>
+      </div>
+      <p class="suave">Depósito simulado, sem dinheiro real. O saldo fica em reais.</p>
+      @if (erro()) {
+        <p class="erro" role="alert">{{ erro() }}</p>
+      }
+      <button class="botao" [disabled]="enviando()">Depositar</button>
+    </form>
+
+    <section class="painel" aria-labelledby="titulo-conversor">
+      <h2 id="titulo-conversor">Converter moeda</h2>
+      <label class="campo">
+        Valor
+        <input type="number" name="quantia" inputmode="decimal" min="0" step="0.01" [(ngModel)]="quantia" />
+      </label>
+      <div class="linha">
+        <label class="campo">
+          De
+          <select name="de" [(ngModel)]="de">
+            @for (item of moedas; track item.valor) {
+              <option [ngValue]="item.valor">{{ item.rotulo }}</option>
+            }
+          </select>
+        </label>
+        <label class="campo">
+          Para
+          <select name="para" [(ngModel)]="para">
+            @for (item of moedas; track item.valor) {
+              <option [ngValue]="item.valor">{{ item.rotulo }}</option>
+            }
+          </select>
+        </label>
+      </div>
+      <output>{{ (convertido() | currency: para()) ?? 'Cotação indisponível' }}</output>
+      <button type="button" class="botao botao-secundario" (click)="inverter()">Inverter moedas</button>
+    </section>
+  </div>
+
+  <section class="painel" aria-labelledby="titulo-extrato">
+    <h2 id="titulo-extrato">Extrato</h2>
+    @if (extrato(); as lancamentos) {
+      @if (lancamentos.length) {
+        <div class="tabela">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Data</th>
+                <th scope="col">Lançamento</th>
+                <th scope="col" class="numero">Valor</th>
+                <th scope="col" class="numero">Saldo</th>
+                <th scope="col">Valor original</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of lancamentos; track item.id) {
+                <tr>
+                  <td>{{ item.criadoEm | date: 'dd/MM/yy HH:mm' }}</td>
+                  <td>
+                    <strong>{{ rotulos[item.tipo] }}</strong>
+                    @if (item.tipo !== 'DEPOSITO') {
+                      <span class="suave"> {{ item.descricao }}</span>
+                    }
+                  </td>
+                  <td class="numero" [class.entrada]="item.valor > 0">
+                    {{ item.valor > 0 ? '+' : '' }}{{ item.valor | currency: 'BRL' }}
+                  </td>
+                  <td class="numero">{{ item.saldoApos | currency: 'BRL' }}</td>
+                  <td>
+                    @if (item.moeda !== 'BRL') {
+                      {{ item.valorOriginal | currency: item.moeda }} a {{ item.cotacao | number: '1.4-4' }}
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p>Nenhum lançamento ainda. Faça um depósito para começar a apostar.</p>
+      }
+    } @else if (extrato() === null) {
+      <p class="erro" role="alert">Não foi possível carregar o extrato. Recarregue a página.</p>
+    } @else {
+      <p class="suave" role="status">Carregando extrato…</p>
+    }
+  </section>
+</div>

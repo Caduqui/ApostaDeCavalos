@@ -1,0 +1,177 @@
+openapi: 3.0.3
+info:
+  title: Corridas
+  version: "1.0"
+paths:
+  /cavalos:
+    get:
+      summary: Lista os cavalos
+      responses:
+        "200":
+          description: Cavalos com estatísticas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Cavalo"
+  /jockeys:
+    get:
+      summary: Lista os jockeys
+      responses:
+        "200":
+          description: Jockeys com estatísticas
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Jockey"
+  /corridas:
+    get:
+      summary: Lista as corridas
+      parameters:
+        - { name: estado, in: query, schema: { $ref: "#/components/schemas/Estado" } }
+        - { name: ids, in: query, description: Ids separados por vírgula, schema: { type: string } }
+      responses:
+        "200":
+          description: Corridas, da mais recente para a mais antiga
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Corrida"
+    post:
+      summary: Cria uma corrida
+      security: [{ token: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/NovaCorrida"
+      responses:
+        "201":
+          description: Corrida criada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CorridaDetalhada"
+        "400": { description: Dados inválidos }
+        "401": { description: Não autenticado }
+  /corridas/{id}:
+    get:
+      summary: Detalha uma corrida
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: Corrida com cavalos e jockeys
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CorridaDetalhada"
+        "404": { description: Corrida não encontrada }
+  /corridas/{id}/largada:
+    post:
+      summary: Dispara a largada
+      security: [{ token: [] }]
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: Corrida em andamento }
+        "401": { description: Não autenticado }
+        "404": { description: Corrida não encontrada }
+        "409": { description: A corrida já começou }
+  /corridas/{id}/ao-vivo:
+    get:
+      summary: Transmite as posições por SSE
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200":
+          description: Um quadro a cada 500 ms até o fim da corrida
+          content:
+            text/event-stream:
+              schema:
+                $ref: "#/components/schemas/Quadro"
+        "404": { description: Corrida não encontrada }
+components:
+  securitySchemes:
+    token: { type: http, scheme: bearer, bearerFormat: JWT }
+  schemas:
+    Cavalo:
+      type: object
+      properties:
+        id: { type: integer }
+        nome: { type: string }
+        sexo: { type: string, enum: [MACHO, FEMEA] }
+        idade: { type: integer }
+        corridas: { type: integer }
+        vitorias: { type: integer }
+        derrotas: { type: integer }
+        mediaPosicoes: { type: number }
+    Jockey:
+      type: object
+      properties:
+        id: { type: integer }
+        nome: { type: string }
+        pais: { type: string, nullable: true }
+        idade: { type: integer }
+        corridas: { type: integer }
+        vitorias: { type: integer }
+    Estado:
+      type: string
+      enum: [AGENDADA, EM_ANDAMENTO, FINALIZADA]
+    NovaCorrida:
+      type: object
+      required: [nome, local, distancia, largadaPrevista]
+      properties:
+        nome: { type: string, maxLength: 120 }
+        local: { type: string, maxLength: 120 }
+        distancia: { type: integer, minimum: 800, maximum: 4000 }
+        largadaPrevista: { type: string, format: date-time }
+        cavaloIds: { type: array, minItems: 6, maxItems: 10, items: { type: integer } }
+        quantidade: { type: integer, minimum: 6, maximum: 10, default: 8 }
+    Corrida:
+      type: object
+      properties:
+        id: { type: integer }
+        nome: { type: string }
+        local: { type: string }
+        distancia: { type: integer }
+        largadaPrevista: { type: string, format: date-time }
+        estado: { $ref: "#/components/schemas/Estado" }
+        iniciadaEm: { type: string, format: date-time, nullable: true }
+        finalizadaEm: { type: string, format: date-time, nullable: true }
+        quantidadeCavalos: { type: integer }
+    CorridaDetalhada:
+      allOf:
+        - $ref: "#/components/schemas/Corrida"
+        - type: object
+          properties:
+            participantes:
+              type: array
+              items:
+                type: object
+                properties:
+                  numero: { type: integer }
+                  chanceInicial: { type: number }
+                  posicaoFinal: { type: integer, nullable: true }
+                  cavalo: { $ref: "#/components/schemas/Cavalo" }
+                  jockey: { $ref: "#/components/schemas/Jockey" }
+    Quadro:
+      type: object
+      properties:
+        corridaId: { type: integer }
+        estado: { $ref: "#/components/schemas/Estado" }
+        cavalos:
+          type: array
+          items:
+            type: object
+            properties:
+              numero: { type: integer }
+              nome: { type: string }
+              progresso: { type: number, minimum: 0, maximum: 100 }
+              posicao: { type: integer, nullable: true }

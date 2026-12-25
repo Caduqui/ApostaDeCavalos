@@ -1,0 +1,4 @@
+{
+  "/api/corridas": { "target": "http://localhost:8091", "pathRewrite": { "^/api/corridas": "" } },
+  "/api/apostas": { "target": "http://localhost:8092", "pathRewrite": { "^/api/apostas": "" } }
+}
