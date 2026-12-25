@@ -1,10 +1,77 @@
+.entrada {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 440px);
+  max-width: 1040px;
+  margin: 0 auto;
+  background: var(--superficie);
+}
+
+.mural {
+  display: grid;
+  align-content: center;
+  gap: 20px;
+  min-height: 600px;
+  padding: 32px;
+  overflow: hidden;
+  background: var(--vinho);
+  color: var(--salmao);
+
+  --calca: var(--vinho);
+
+  app-icone-cavalo {
+    width: 48%;
+
+    &:nth-child(2) {
+      margin-left: 44%;
+      color: #fff;
+    }
+
+    &:nth-child(3) {
+      margin-left: 14%;
+    }
+  }
+}
+
 section,
 form {
   display: grid;
+  align-content: center;
   gap: 20px;
 }
 
 section {
-  max-width: 420px;
-  margin: 0 auto;
+  padding: 40px;
+}
+
+h1 {
+  margin-bottom: 8px;
+  font-size: 2rem;
+}
+
+@media (max-width: 760px) {
+  .entrada {
+    grid-template-columns: minmax(0, 1fr);
+    margin: -24px -16px 0;
+  }
+
+  .mural {
+    grid-auto-flow: column;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    min-height: 120px;
+    padding: 0;
+
+    app-icone-cavalo {
+      width: 92px;
+
+      &:nth-child(n) {
+        margin-left: 0;
+      }
+    }
+  }
+
+  section {
+    padding: 28px 16px;
+  }
 }

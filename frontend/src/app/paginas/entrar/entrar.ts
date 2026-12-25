@@ -3,12 +3,15 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { finalize } from 'rxjs';
 
+import { IconeCavalo } from '../../componentes/icone-cavalo';
 import { mensagemDeErro } from '../../nucleo/erros';
 import { SessaoService } from '../../nucleo/sessao.service';
 
+const MURAL = [1, 2, 3];
+
 @Component({
   selector: 'app-entrar',
-  imports: [ReactiveFormsModule],
+  imports: [IconeCavalo, ReactiveFormsModule],
   templateUrl: './entrar.html',
   styleUrl: './entrar.scss',
 })
@@ -18,6 +21,7 @@ export class Entrar {
   private readonly sessao = inject(SessaoService);
   private readonly router = inject(Router);
 
+  protected readonly mural = MURAL;
   protected readonly cadastrando = signal(false);
   protected readonly enviando = signal(false);
   protected readonly erro = signal('');

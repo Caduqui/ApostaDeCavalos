@@ -31,7 +31,7 @@
           </select>
         </label>
       </div>
-      <p class="suave">Depósito simulado, sem dinheiro real. O saldo fica em reais.</p>
+      <p class="suave">O saldo fica em reais.</p>
       @if (erro()) {
         <p class="erro" role="alert">{{ erro() }}</p>
       }
@@ -71,7 +71,7 @@
     <h2 id="titulo-extrato">Extrato</h2>
     @if (extrato(); as lancamentos) {
       @if (lancamentos.length) {
-        <div class="tabela">
+        <div class="tabela empilhada">
           <table>
             <thead>
               <tr>
@@ -85,18 +85,20 @@
             <tbody>
               @for (item of lancamentos; track item.id) {
                 <tr>
-                  <td>{{ item.criadoEm | date: 'dd/MM/yy HH:mm' }}</td>
-                  <td>
-                    <strong>{{ rotulos[item.tipo] }}</strong>
-                    @if (item.tipo !== 'DEPOSITO') {
-                      <span class="suave"> {{ item.descricao }}</span>
-                    }
+                  <td data-rotulo="Data">{{ item.criadoEm | date: 'dd/MM/yy HH:mm' }}</td>
+                  <td data-rotulo="Lançamento">
+                    <div>
+                      <strong>{{ rotulos[item.tipo] }}</strong>
+                      @if (item.tipo !== 'DEPOSITO') {
+                        <span class="suave"> {{ item.descricao }}</span>
+                      }
+                    </div>
                   </td>
-                  <td class="numero" [class.entrada]="item.valor > 0">
+                  <td data-rotulo="Valor" class="numero" [class.entrada]="item.valor > 0">
                     {{ item.valor > 0 ? '+' : '' }}{{ item.valor | currency: 'BRL' }}
                   </td>
-                  <td class="numero">{{ item.saldoApos | currency: 'BRL' }}</td>
-                  <td>
+                  <td data-rotulo="Saldo" class="numero">{{ item.saldoApos | currency: 'BRL' }}</td>
+                  <td data-rotulo="Valor original" [class.sem-valor]="item.moeda === 'BRL'">
                     @if (item.moeda !== 'BRL') {
                       {{ item.valorOriginal | currency: item.moeda }} a {{ item.cotacao | number: '1.4-4' }}
                     }

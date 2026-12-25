@@ -1,0 +1,371 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-25T15:10:26.152256+00:00",
+  "title": "Design System: Berranteiro",
+  "extensions": {
+    "colorMeta": {
+      "vinho": {
+        "role": "vinho",
+        "displayName": "Vinho",
+        "canonical": "#5a1029",
+        "tonalRamp": [
+          "#3d101f",
+          "#6a1b36",
+          "#9a274e",
+          "#c73365",
+          "#d76188",
+          "#e28daa",
+          "#eebece",
+          "#faebf0"
+        ]
+      },
+      "vinho-forte": {
+        "role": "vinho-forte",
+        "displayName": "Vinho forte",
+        "canonical": "#3d0a1b",
+        "tonalRamp": [
+          "#3e0f1e",
+          "#6b1a35",
+          "#9c264d",
+          "#c93164",
+          "#d85f87",
+          "#e38ca9",
+          "#efbdce",
+          "#faeaf0"
+        ]
+      },
+      "tinta": {
+        "role": "tinta",
+        "displayName": "Tinta",
+        "canonical": "#24101a",
+        "tonalRamp": [
+          "#331a26",
+          "#582d42",
+          "#814161",
+          "#a6547d",
+          "#bc7b9c",
+          "#cfa0b8",
+          "#e4c9d6",
+          "#f6eef2"
+        ]
+      },
+      "salmao": {
+        "role": "salmao",
+        "displayName": "Salmao",
+        "canonical": "#ffb8a0",
+        "tonalRamp": [
+          "#471606",
+          "#7b260a",
+          "#b3380f",
+          "#e74813",
+          "#f07247",
+          "#f49a7b",
+          "#f9c5b4",
+          "#fdede7"
+        ]
+      },
+      "salmao-forte": {
+        "role": "salmao-forte",
+        "displayName": "Salmao forte",
+        "canonical": "#ff9f80",
+        "tonalRamp": [
+          "#471606",
+          "#7b250a",
+          "#b3370f",
+          "#e74713",
+          "#f07047",
+          "#f4997b",
+          "#f9c4b4",
+          "#fdede7"
+        ]
+      },
+      "salmao-claro": {
+        "role": "salmao-claro",
+        "displayName": "Salmao claro",
+        "canonical": "#ffebe3",
+        "tonalRamp": [
+          "#471806",
+          "#7b2a0a",
+          "#b33e0f",
+          "#e74f13",
+          "#f07747",
+          "#f49e7b",
+          "#f9c7b4",
+          "#fdeee7"
+        ]
+      },
+      "vermelho": {
+        "role": "vermelho",
+        "displayName": "Vermelho",
+        "canonical": "#c22a12",
+        "tonalRamp": [
+          "#41130b",
+          "#712014",
+          "#a52f1d",
+          "#d53d25",
+          "#e26955",
+          "#ea9385",
+          "#f3c1b9",
+          "#fbece9"
+        ]
+      },
+      "verde": {
+        "role": "verde",
+        "displayName": "Verde",
+        "canonical": "#12694a",
+        "tonalRamp": [
+          "#0f3d2d",
+          "#1a6a4e",
+          "#279b72",
+          "#32c893",
+          "#60d7ad",
+          "#8de3c4",
+          "#beefdd",
+          "#ebfaf4"
+        ]
+      },
+      "verde-claro": {
+        "role": "verde-claro",
+        "displayName": "Verde claro",
+        "canonical": "#d6ede2",
+        "tonalRamp": [
+          "#1a3327",
+          "#2c5843",
+          "#418162",
+          "#54a67f",
+          "#7bbd9d",
+          "#a0cfb9",
+          "#c9e4d7",
+          "#eef6f2"
+        ]
+      },
+      "neutro": {
+        "role": "neutro",
+        "displayName": "Neutro",
+        "canonical": "#e7dfe2",
+        "tonalRamp": [
+          "#2b2225",
+          "#4a3a40",
+          "#6d555e",
+          "#8c6e79",
+          "#a88f99",
+          "#c0afb5",
+          "#dbd1d5",
+          "#f4f1f2"
+        ]
+      },
+      "fundo": {
+        "role": "fundo",
+        "displayName": "Fundo",
+        "canonical": "#f1eff0",
+        "tonalRamp": [
+          "#282426",
+          "#463f42",
+          "#665b61",
+          "#84767d",
+          "#a1969c",
+          "#bcb4b8",
+          "#d9d4d6",
+          "#f3f2f2"
+        ]
+      },
+      "superficie": {
+        "role": "superficie",
+        "displayName": "Superficie",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#262626",
+          "#424242",
+          "#616161",
+          "#7d7d7d",
+          "#9c9c9c",
+          "#b8b8b8",
+          "#d6d6d6",
+          "#f2f2f2"
+        ]
+      },
+      "borda": {
+        "role": "borda",
+        "displayName": "Borda",
+        "canonical": "#ddd5d8",
+        "tonalRamp": [
+          "#2a2325",
+          "#483c41",
+          "#6a585f",
+          "#88727a",
+          "#a49399",
+          "#beb1b6",
+          "#dad3d5",
+          "#f3f1f2"
+        ]
+      },
+      "borda-campo": {
+        "role": "borda-campo",
+        "displayName": "Borda campo",
+        "canonical": "#85737b",
+        "tonalRamp": [
+          "#292426",
+          "#463e42",
+          "#675b60",
+          "#85757c",
+          "#a2959b",
+          "#bcb3b7",
+          "#d9d4d6",
+          "#f3f1f2"
+        ]
+      },
+      "texto-suave": {
+        "role": "texto-suave",
+        "displayName": "Texto suave",
+        "canonical": "#65525b",
+        "tonalRamp": [
+          "#2a2326",
+          "#483c42",
+          "#695860",
+          "#88727c",
+          "#a4939b",
+          "#beb1b7",
+          "#dad3d6",
+          "#f3f1f2"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Título da página."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Título de painel."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texto."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Cabeçalho de tabela e selos."
+      }
+    },
+    "shadows": [
+      {
+        "name": "aviso",
+        "value": "0 12px 32px rgb(36 16 26 / 35%)",
+        "purpose": "Avisos"
+      },
+      {
+        "name": "atalho",
+        "value": "0 8px 24px rgb(36 16 26 / 30%)",
+        "purpose": "Atalho de aposta"
+      }
+    ],
+    "motion": [
+      {
+        "name": "estado",
+        "value": "150ms ease-out",
+        "purpose": "Hover"
+      },
+      {
+        "name": "galope",
+        "value": "360ms steps(1)",
+        "purpose": "Pernas do cavalo durante a corrida"
+      },
+      {
+        "name": "avanco",
+        "value": "500ms linear",
+        "purpose": "Cavalo ao longo da raia"
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "760px",
+        "value": "760px"
+      },
+      {
+        "name": "1000px",
+        "value": "1000px"
+      },
+      {
+        "name": "1080px",
+        "value": "1080px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão principal",
+      "kind": "button",
+      "refersTo": "botao",
+      "description": "Ação principal da tela.",
+      "html": "<button class=\"ds-botao\">Apostar</button>",
+      "css": ".ds-botao { font: 700 1rem 'Red Hat Text', sans-serif; min-height: 48px; padding: 0 22px; border: 2px solid transparent; background: #5a1029; color: #fff; cursor: pointer; } .ds-botao:hover { background: #3d0a1b; } .ds-botao:active { background: #24101a; color: #fff; } .ds-botao:focus-visible { outline: 3px solid #ffb8a0; outline-offset: 2px; box-shadow: 0 0 0 2px #24101a; }"
+    },
+    {
+      "name": "Botão de odd",
+      "kind": "button",
+      "refersTo": "botao-odd",
+      "description": "Escolhe o cavalo.",
+      "html": "<button class=\"ds-odd\" aria-pressed=\"false\">5-1</button>",
+      "css": ".ds-odd { min-width: 76px; min-height: 44px; padding: 0 12px; border: 1px solid #5a1029; background: #fff; color: #5a1029; font: 700 1.25rem 'Red Hat Display', sans-serif; cursor: pointer; } .ds-odd:hover { background: #ffb8a0; } .ds-odd:active, .ds-odd[aria-pressed='true'] { background: #5a1029; color: #fff; } .ds-odd:focus-visible { outline: 3px solid #ffb8a0; outline-offset: 2px; box-shadow: 0 0 0 2px #24101a; }"
+    },
+    {
+      "name": "Botão secundário",
+      "kind": "button",
+      "refersTo": "botao-secundario",
+      "description": "Ação de apoio.",
+      "html": "<button class=\"ds-sec\">Inverter moedas</button>",
+      "css": ".ds-sec { font: 700 1rem 'Red Hat Text', sans-serif; min-height: 48px; padding: 0 22px; border: 2px solid #24101a; background: #fff; color: #24101a; cursor: pointer; } .ds-sec:hover { background: #f1eff0; } .ds-sec:active { background: #24101a; color: #fff; } .ds-sec:focus-visible { outline: 3px solid #ffb8a0; outline-offset: 2px; box-shadow: 0 0 0 2px #24101a; }"
+    },
+    {
+      "name": "Campo",
+      "kind": "input",
+      "refersTo": "campo",
+      "description": "Entrada com rótulo visível.",
+      "html": "<label class=\"ds-campo\">Valor<input value=\"10\"></label>",
+      "css": ".ds-campo { display: grid; gap: 6px; font: 600 1rem 'Red Hat Text', sans-serif; color: #24101a; } .ds-campo input { min-height: 48px; padding: 0 12px; border: 1px solid #85737b; font: inherit; font-weight: 400; } .ds-campo input:hover { border-color: #24101a; } .ds-campo input:focus-visible { outline: 3px solid #ffb8a0; outline-offset: 2px; box-shadow: 0 0 0 2px #24101a; }"
+    },
+    {
+      "name": "Aba",
+      "kind": "nav",
+      "refersTo": "painel",
+      "description": "Navegação do cabeçalho.",
+      "html": "<nav class=\"ds-nav\"><a class=\"ds-ativa\" href=\"#\">Corridas</a><a href=\"#\">Carteira</a></nav>",
+      "css": ".ds-nav { display: flex; background: #5a1029; } .ds-nav a { padding: 22px 16px; font: 600 1rem 'Red Hat Text', sans-serif; color: #fff; text-decoration: none; } .ds-nav a:hover { background: #3d0a1b; } .ds-nav .ds-ativa { background: #f1eff0; color: #24101a; } .ds-nav a:focus-visible { outline: 3px solid #ffb8a0; outline-offset: 2px; box-shadow: 0 0 0 2px #24101a; }"
+    },
+    {
+      "name": "Manta",
+      "kind": "custom",
+      "refersTo": "painel",
+      "description": "Número e ícone do cavalo.",
+      "html": "<span class=\"ds-manta\"><strong>3</strong><svg viewBox=\"0 -7 63 43\" aria-hidden=\"true\">\n  <path\n    d=\"M14.4 19.5C14.2 15.2 18.5 13.2 24.5 14C30.5 14.8 35.5 14.6 39.5 11.9C43.6 9.2 46.6 5.6 50.3 3.8L51.3 1.2L53.4 4C55.8 5.4 58.8 8.7 61 11.4C62 12.7 61 14.5 59.4 14.2L55.7 13.2C53.7 12.9 52.3 13.4 51.1 15C49.2 17.6 48.4 20.3 46.8 22.6C45 25.2 41.4 25.9 38 25.2C33.2 24.2 28.8 24.1 25 25.7C20.3 27.6 14.7 25.4 14.4 19.5Z\"\n  />\n  <path d=\"M16.5 15.6C11.8 12.6 7.4 15.8 1.8 13C3.6 18.4 9.6 19.9 15 19.6Z\" />\n  <path\n   \n    d=\"M41.6 24.2L51.3 25.8L59.9 24.2L59.7 22.6L51.7 23.4L44.4 17.8ZM38.5 24.5L47.4 30.0L55.8 31.8L56.2 30.2L48.6 28.0L43.5 19.5ZM16.4 17.7L12.0 26.5L4.4 28.6L4.8 30.2L13.2 28.7L22.6 24.3ZM18.6 20.0L16.2 29.5L8.6 33.6L9.4 35.2L17.8 31.3L25.4 24.0Z\"\n  />\n  <path\n    d=\"M27.2 7.4C27 3.4 32.6 .4 38 .2C41 .1 41.8 2.4 40.2 4L43.8 7.6L47 7.2L47.3 9.3L42.8 10L38 6.4C36.6 8.2 34.8 9.6 33 10.8L28.6 11.4Z\"\n  />\n  <path d=\"M39.8 -.8A3.3 3.3 0 0 1 46.2 -2L48.2 -1L45.8 .2A3.3 3.3 0 0 1 39.8 -.8Z\" />\n  <path fill=\"none\" stroke=\"#fff\" stroke-width=\"2.6\" stroke-linecap=\"round\" d=\"M31.4 10.2L36.4 12.2L32.4 18.4\" />\n</svg>\n</span>",
+      "css": ".ds-manta { display: inline-flex; align-items: center; gap: 6px; color: #24101a; font: 700 1.125rem 'Red Hat Display', sans-serif; } .ds-manta svg { width: 48px; fill: #12694a; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "Dia de turfe",
+    "overview": "A silhueta de um cavalo com jockey, simples como nos programas de turfe, acompanha cada número na lista, na aposta, na pista e no histórico. O mundo entra por cor, tipo e cavalo; navegação, formulários e tabelas continuam comuns.",
+    "keyCharacteristics": [
+      "O cavalo correndo é o único ícone do sistema e sempre representa um cavalo do páreo.",
+      "Canto reto, cor chapada, superfícies brancas sobre cinza rosado.",
+      "Vinho e salmão, longe do azul-marinho com amarelo usado por outras casas de aposta."
+    ],
+    "rules": [
+      {
+        "name": "The Cor Tem Dono Rule",
+        "body": "A cor N pertence ao cavalo N em todas as telas. Marca e tela de entrada usam salmão e branco.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "mostrar número ou nome junto do ícone; a cor nunca informa sozinha.",
+      "explicar o termo de aposta no lugar em que ele aparece."
+    ],
+    "donts": [
+      "usar padrões geométricos ou azulejos (decisão do usuário).",
+      "preencher a raia conforme o cavalo avança: só o ícone se move.",
+      "usar salmão cheio em ação secundária.",
+      "repetir na interface que o dinheiro é fictício."
+    ]
+  }
+}

@@ -1,8 +1,11 @@
 <div class="pagina">
   <div class="cabecalho">
-    <h1>Corridas</h1>
+    <div>
+      <h1>Corridas</h1>
+      <p class="suave">Escolha uma corrida, aposte e assista à chegada.</p>
+    </div>
     @if (sessao.usuario()) {
-      <a class="botao" routerLink="/corridas/nova">Criar corrida</a>
+      <a class="botao botao-secundario" routerLink="/corridas/nova">Criar corrida</a>
     }
   </div>
 
@@ -30,32 +33,41 @@
     @if (dados.erro) {
       <p class="painel erro" role="alert">{{ dados.erro }}</p>
     } @else {
-      <ul>
-        @for (corrida of dados.corridas; track corrida.id) {
-          <li>
-            <time [attr.datetime]="corrida.largadaPrevista">
-              <strong>{{ corrida.largadaPrevista | date: 'HH:mm' }}</strong>
-              {{ corrida.largadaPrevista | date: 'dd MMM' }}
-            </time>
-            <div>
-              <h2>
-                <a [routerLink]="['/corridas', corrida.id]">{{ corrida.nome }}</a>
-              </h2>
-              <p class="suave">
-                {{ corrida.local }}, {{ corrida.distancia }} m, {{ corrida.quantidadeCavalos }} cavalos
-              </p>
-            </div>
-            <span class="estado" [class]="corrida.estado">{{ rotulos[corrida.estado] }}</span>
-          </li>
-        } @empty {
-          <li class="vazio">
-            <p>Nenhuma corrida encontrada{{ filtrando() ? ' com esses filtros' : '' }}.</p>
-            @if (filtrando()) {
-              <button type="button" class="botao botao-secundario" (click)="limpar()">Limpar filtros</button>
-            }
-          </li>
-        }
-      </ul>
+      @if (destaque(); as corrida) {
+        <app-destaque [corrida]="corrida" />
+      }
+      @if (demais().length || !destaque()) {
+        <ul>
+          @for (corrida of demais(); track corrida.id) {
+            <li>
+              <time [attr.datetime]="corrida.largadaPrevista">
+                <strong>{{ corrida.largadaPrevista | date: 'HH:mm' }}</strong>
+                {{ corrida.largadaPrevista | date: 'dd MMM' }}
+              </time>
+              <div>
+                <h2>
+                  <a [routerLink]="['/corridas', corrida.id]">{{ corrida.nome }}</a>
+                </h2>
+                <p class="suave">
+                  {{ corrida.local }}, {{ corrida.distancia }} m, {{ corrida.quantidadeCavalos }} cavalos
+                </p>
+              </div>
+              <span class="estado" [class]="corrida.estado">{{
+                (corrida.estado === 'AGENDADA' && faltam(corrida.largadaPrevista)) || rotulos[corrida.estado]
+              }}</span>
+            </li>
+          } @empty {
+            <li class="vazio">
+              <p>Nenhuma corrida encontrada{{ filtrando() ? ' com esses filtros' : '' }}.</p>
+              @if (filtrando()) {
+                <button type="button" class="botao botao-secundario" (click)="limpar()">
+                  Limpar filtros
+                </button>
+              }
+            </li>
+          }
+        </ul>
+      }
     }
   } @else {
     <p class="suave" role="status">Carregando corridas…</p>

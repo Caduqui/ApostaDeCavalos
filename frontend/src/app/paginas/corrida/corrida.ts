@@ -1,5 +1,5 @@
-import { CurrencyPipe, DatePipe, DecimalPipe } from '@angular/common';
-import { Component, computed, inject, input, numberAttribute, signal } from '@angular/core';
+import { CurrencyPipe, DatePipe, DecimalPipe, PercentPipe } from '@angular/common';
+import { Component, computed, inject, input, linkedSignal, numberAttribute, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
 import { catchError, combineLatest, finalize, forkJoin, map, of, retry, switchMap, timer } from 'rxjs';
@@ -15,6 +15,7 @@ import { TabelasService } from '../../nucleo/tabelas.service';
 import { PainelAposta } from './painel-aposta';
 
 const INTERVALO_ATUALIZACAO_MS = 5000;
+const VALOR_EXEMPLO = 10;
 const ESPERA_BANCA = { count: 4, delay: 400 };
 
 interface Resultado {
@@ -25,7 +26,7 @@ interface Resultado {
 
 @Component({
   selector: 'app-corrida',
-  imports: [CurrencyPipe, DatePipe, DecimalPipe, Manta, PainelAposta, RouterLink],
+  imports: [CurrencyPipe, DatePipe, DecimalPipe, Manta, PainelAposta, PercentPipe, RouterLink],
   templateUrl: './corrida.html',
   styleUrl: './corrida.scss',
 })
@@ -41,6 +42,7 @@ export class CorridaPagina {
   protected readonly sessao = inject(SessaoService);
   protected readonly rotulos = ROTULO_ESTADO;
   protected readonly escolhido = signal<number | null>(null);
+  protected readonly porOdd = signal(false);
   protected readonly largando = signal(false);
   protected readonly erro = signal('');
 
@@ -57,19 +59,48 @@ export class CorridaPagina {
     ),
   );
 
+  private readonly bancaAoAbrir = linkedSignal<Banca | null, Banca | null>({
+    source: () => this.resultado()?.banca ?? null,
+    computation: (banca, anterior) =>
+      anterior?.value && anterior.value.corridaId === this.id() ? anterior.value : banca,
+  });
+
+  protected readonly exemplo = computed(() => {
+    const banca = this.resultado()?.banca;
+    const numero = this.escolhido() ?? banca?.favorito;
+    return banca?.cavalos.find((cavalo) => cavalo.numero === numero);
+  });
+
   protected readonly linhas = computed(() => {
     const { corrida, banca } = this.resultado() ?? {};
-    const linhas = (corrida?.participantes ?? []).map((participante) => ({
-      ...participante,
-      odd: banca?.cavalos.find((cavalo) => cavalo.numero === participante.numero)?.odd,
-      favorito: banca?.favorito === participante.numero,
-      azarao: banca?.azarao === participante.numero,
-    }));
-    return linhas.sort((a, b) => (a.posicaoFinal ?? a.numero) - (b.posicaoFinal ?? b.numero));
+    const oddsAoAbrir = new Map(this.bancaAoAbrir()?.cavalos.map((cavalo) => [cavalo.numero, cavalo.odd]));
+    const linhas = (corrida?.participantes ?? []).map((participante) => {
+      const cavaloBanca = banca?.cavalos.find((cavalo) => cavalo.numero === participante.numero);
+      const oddAoAbrir = oddsAoAbrir.get(participante.numero);
+      return {
+        ...participante,
+        odd: cavaloBanca?.odd,
+        oddAnterior: oddAoAbrir !== cavaloBanca?.odd ? oddAoAbrir : undefined,
+        retorno: cavaloBanca && cavaloBanca.retornos.WIN * VALOR_EXEMPLO,
+        chance: cavaloBanca && 1 / cavaloBanca.retornos.WIN,
+        favorito: banca?.favorito === participante.numero,
+        azarao: banca?.azarao === participante.numero,
+      };
+    });
+    const porOdd = this.porOdd() && corrida?.estado === 'AGENDADA';
+    return linhas.sort(
+      (a, b) =>
+        (porOdd ? (a.retorno ?? 0) - (b.retorno ?? 0) : 0) ||
+        (a.posicaoFinal ?? a.numero) - (b.posicaoFinal ?? b.numero),
+    );
   });
 
   protected atualizar(): void {
     this.recarga.update((valor) => valor + 1);
+  }
+
+  protected irParaAposta(): void {
+    document.getElementById('aposta')?.scrollIntoView({ block: 'start' });
   }
 
   protected trocarTabela(evento: Event): void {

@@ -4,6 +4,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
 import { catchError, of, switchMap, timer } from 'rxjs';
 
+import { Manta } from '../../componentes/manta';
 import { ApostasService } from '../../nucleo/apostas.service';
 import { ROTULO_APOSTA, ROTULO_ESTADO_APOSTA } from '../../nucleo/rotulos';
 
@@ -11,8 +12,9 @@ const INTERVALO_ATUALIZACAO_MS = 5000;
 
 @Component({
   selector: 'app-minhas-apostas',
-  imports: [CurrencyPipe, DatePipe, RouterLink],
+  imports: [CurrencyPipe, DatePipe, Manta, RouterLink],
   templateUrl: './minhas-apostas.html',
+  styleUrl: './minhas-apostas.scss',
 })
 export class MinhasApostas {
   private readonly servico = inject(ApostasService);

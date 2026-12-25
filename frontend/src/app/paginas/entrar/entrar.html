@@ -1,50 +1,57 @@
-<section class="painel">
-  <h1>{{ titulo() }}</h1>
-  <form [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
-    @if (cadastrando()) {
+<div class="entrada">
+  <div class="mural" aria-hidden="true">
+    @for (cavalo of mural; track cavalo) {
+      <app-icone-cavalo />
+    }
+  </div>
+  <section class="painel">
+    <h1>{{ titulo() }}</h1>
+    <form [formGroup]="formulario" (ngSubmit)="enviar()" novalidate>
+      @if (cadastrando()) {
+        <label class="campo">
+          Nome
+          <input
+            formControlName="nome"
+            autocomplete="name"
+            maxlength="120"
+            [attr.aria-invalid]="invalido('nome')"
+          />
+          @if (invalido('nome')) {
+            <small class="erro">Informe seu nome.</small>
+          }
+        </label>
+      }
       <label class="campo">
-        Nome
+        E-mail
         <input
-          formControlName="nome"
-          autocomplete="name"
-          maxlength="120"
-          [attr.aria-invalid]="invalido('nome')"
+          type="email"
+          formControlName="email"
+          autocomplete="email"
+          [attr.aria-invalid]="invalido('email')"
         />
-        @if (invalido('nome')) {
-          <small class="erro">Informe seu nome.</small>
+        @if (invalido('email')) {
+          <small class="erro">Informe um e-mail válido.</small>
         }
       </label>
-    }
-    <label class="campo">
-      E-mail
-      <input
-        type="email"
-        formControlName="email"
-        autocomplete="email"
-        [attr.aria-invalid]="invalido('email')"
-      />
-      @if (invalido('email')) {
-        <small class="erro">Informe um e-mail válido.</small>
+      <label class="campo">
+        Senha
+        <input
+          type="password"
+          formControlName="senha"
+          [autocomplete]="cadastrando() ? 'new-password' : 'current-password'"
+          [attr.aria-invalid]="invalido('senha')"
+        />
+        @if (invalido('senha')) {
+          <small class="erro">Use pelo menos 8 caracteres.</small>
+        }
+      </label>
+      @if (erro()) {
+        <p class="erro" role="alert">{{ erro() }}</p>
       }
-    </label>
-    <label class="campo">
-      Senha
-      <input
-        type="password"
-        formControlName="senha"
-        [autocomplete]="cadastrando() ? 'new-password' : 'current-password'"
-        [attr.aria-invalid]="invalido('senha')"
-      />
-      @if (invalido('senha')) {
-        <small class="erro">Use pelo menos 8 caracteres.</small>
-      }
-    </label>
-    @if (erro()) {
-      <p class="erro" role="alert">{{ erro() }}</p>
-    }
-    <button class="botao" [disabled]="enviando()">{{ cadastrando() ? 'Criar conta' : 'Entrar' }}</button>
-  </form>
-  <button type="button" class="botao botao-secundario" (click)="alternar()">
-    {{ cadastrando() ? 'Já tenho conta' : 'Quero criar uma conta' }}
-  </button>
-</section>
+      <button class="botao" [disabled]="enviando()">{{ cadastrando() ? 'Criar conta' : 'Entrar' }}</button>
+    </form>
+    <button type="button" class="botao botao-secundario" (click)="alternar()">
+      {{ cadastrando() ? 'Já tenho conta' : 'Quero criar uma conta' }}
+    </button>
+  </section>
+</div>

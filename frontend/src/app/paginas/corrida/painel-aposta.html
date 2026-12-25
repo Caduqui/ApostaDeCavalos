@@ -1,14 +1,17 @@
 <form class="painel" (ngSubmit)="enviar()" novalidate>
-  <h2>Apostar</h2>
-  <label class="campo">
-    Tipo de aposta
-    <select name="tipo" [(ngModel)]="tipo">
+  <h2>Sua aposta</h2>
+  <fieldset>
+    <legend>Tipo de aposta</legend>
+    <div class="tipos">
       @for (item of tipos; track item.valor) {
-        <option [ngValue]="item.valor">{{ item.rotulo }}</option>
+        <label [class.simples]="!item.exotica">
+          <input type="radio" name="tipo" [value]="item.valor" [(ngModel)]="tipo" />
+          <span>{{ item.rotulo }}</span>
+        </label>
       }
-    </select>
-    <small>{{ opcao().explicacao }}</small>
-  </label>
+    </div>
+    <p class="explicacao">{{ opcao().explicacao }}.</p>
+  </fieldset>
   @if (opcao().exotica) {
     <label class="opcao">
       <input type="checkbox" name="box" [(ngModel)]="querBox" />
@@ -16,7 +19,7 @@
     </label>
   }
   @if (box()) {
-    <fieldset>
+    <fieldset class="combinacao">
       <legend>Cavalos (pelo menos {{ opcao().campos.length }})</legend>
       @for (item of banca().cavalos; track item.numero) {
         <label class="opcao">
@@ -25,7 +28,10 @@
             [checked]="marcados().includes(item.numero)"
             (change)="alternar(item.numero)"
           />
-          {{ item.numero }}. {{ item.nome }} ({{ item.odd }})
+          <app-manta [numero]="item.numero" />
+          <span
+            >{{ item.nome }} <span class="odd">({{ item.odd }})</span></span
+          >
         </label>
       }
     </fieldset>
@@ -69,34 +75,13 @@
       </select>
     </label>
   </div>
-  <dl>
-    @if (moeda() !== 'BRL') {
-      <div>
-        <dt>Em reais</dt>
-        <dd>{{ (valorEmReais() | currency: 'BRL') ?? 'Cotação indisponível' }}</dd>
-      </div>
+  <div class="opcoes" role="group" aria-label="Valores rápidos">
+    @for (item of valoresRapidos; track item) {
+      <button type="button" [attr.aria-pressed]="valor() === item" (click)="valor.set(item)">
+        {{ item }}
+      </button>
     }
-    @if (box()) {
-      <div>
-        <dt>Combinações</dt>
-        <dd>{{ estimativa()?.combinacoes ?? '–' }}</dd>
-      </div>
-      <div>
-        <dt>Custo total</dt>
-        <dd class="custo">{{ (custo() | currency: 'BRL') ?? '–' }}</dd>
-      </div>
-    }
-    <div>
-      <dt>Retorno estimado</dt>
-      <dd class="premio">
-        @for (retorno of retornos(); track $index) {
-          <span>{{ retorno | currency: 'BRL' }}{{ $last ? '' : ' a ' }}</span>
-        } @empty {
-          –
-        }
-      </dd>
-    </div>
-  </dl>
+  </div>
   <p class="suave">A odd muda com as apostas. Vale a do momento da largada.</p>
   @if (erro()) {
     <p class="erro" role="alert">{{ erro() }}</p>
@@ -104,5 +89,35 @@
   @if (confirmacao()) {
     <p class="confirmacao" role="status">{{ confirmacao() }}</p>
   }
-  <button class="botao" [disabled]="enviando()">Apostar</button>
+  <div class="fecho">
+    <dl>
+      @if (moeda() !== 'BRL') {
+        <div>
+          <dt>Em reais</dt>
+          <dd>{{ (valorEmReais() | currency: 'BRL') ?? 'Cotação indisponível' }}</dd>
+        </div>
+      }
+      @if (box()) {
+        <div>
+          <dt>Combinações</dt>
+          <dd>{{ estimativa()?.combinacoes ?? '–' }}</dd>
+        </div>
+        <div>
+          <dt>Custo total</dt>
+          <dd class="custo">{{ (custo() | currency: 'BRL') ?? '–' }}</dd>
+        </div>
+      }
+      <div>
+        <dt>Retorno estimado</dt>
+        <dd class="premio">
+          @for (retorno of retornos(); track $index) {
+            <span>{{ retorno | currency: 'BRL' }}{{ $last ? '' : ' a ' }}</span>
+          } @empty {
+            –
+          }
+        </dd>
+      </div>
+    </dl>
+    <button class="botao botao-claro" [disabled]="enviando()">Apostar</button>
+  </div>
 </form>

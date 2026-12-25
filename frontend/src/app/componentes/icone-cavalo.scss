@@ -1,0 +1,62 @@
+:host {
+  display: inline-block;
+  flex: none;
+  width: 52px;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  fill: currentcolor;
+}
+
+.pernas {
+  stroke: currentcolor;
+  stroke-width: 0.8;
+  stroke-linejoin: round;
+}
+
+.recolhidas {
+  visibility: hidden;
+}
+
+.calca {
+  fill: none;
+  stroke: var(--calca, #fff);
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Duas poses alternadas dão o galope; o atraso por número evita que todos pisem juntos. */
+:host(.correndo) {
+  --atraso: calc(var(--passo) * -77ms);
+
+  svg {
+    animation: salto 360ms ease-in-out var(--atraso) infinite;
+  }
+
+  .pernas {
+    animation: galope 360ms steps(1) var(--atraso) infinite;
+  }
+
+  .recolhidas {
+    animation-delay: calc(var(--atraso) - 180ms);
+  }
+}
+
+@keyframes galope {
+  0% {
+    visibility: visible;
+  }
+
+  50% {
+    visibility: hidden;
+  }
+}
+
+@keyframes salto {
+  50% {
+    transform: translateY(-4%);
+  }
+}
